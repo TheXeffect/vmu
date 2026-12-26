@@ -247,3 +247,59 @@ stays silent by design).
    pairing holding a stable connection under Chao Adventure with
    the Fix 15 engine — that is the device test this build exists
    for — and the new settings' look on the phone.
+
+## v2 device feedback (Xue, 2026-12-25 ~17:59 CST, phone test)
+- The D-pad is TOO LOW on the phone. Next build (v3): raise the D-pad cluster (and keep A/B with it) up from the very bottom.
+- Full-screen request (same call): hide the phone's status/notification bar and bottom navigation bar while XVMU is open (immersive mode), so it's just the VMU on screen. Add to the v3 list.
+- D-pad amount clarified by Xue (same call): up A LITTLE bit, not a big move.
+- Status label fix (same call): the "Playing <game name>" label (e.g. "Playing SONICADV_VM...") is shifted too far left — center it in v3.
+- Button size fix (same call): the top-row buttons (Load VMU, Save, VMU Link) are big, but the VMU Screen button is smaller — make all four the same size in v3.
+- B button color (same call): change B from yellow to BLUE in v3. (v2 colors: D-pad white, A red, B yellow.)
+
+================================================================
+XVMU v3 (versionCode 3, versionName "1.2") — built 2026-12-25
+================================================================
+Deliverable: ~/workspace/your_files/XVMU.apk — 833,230 B,
+sha256 0a909d575e55cb615fcc06bacf502c1f1c863a3b1c9d55ac42fedca62676812c,
+package com.xue.xvmu, arm64-v8a, minSdk 28 / targetSdk 36, local-signing
+(cert SHA-256 68f5c96e...64e76, apksigner-verified from the shipped
+APK). Installs over v2. Build log: ~/workspace/xvmu/logs/build-v3.log.
+All changes are in MainActivity.java only (plus build.sh's version
+bump); Xue's five fixes from his S25 Ultra test of v2, nothing else:
+
+1. D-PAD UP A LITTLE: the bottom controls row (D-pad + A/B as one
+   cluster) got a 20dp bottom margin, lifting the whole cluster a
+   small nudge off the very bottom edge. Not a big move, per Xue.
+2. FULL SCREEN: new enterImmersive() — on API 30+ it uses
+   WindowInsetsController with BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+   and hide(systemBars()), hiding BOTH the status/notification bar
+   and the bottom navigation bar; API 28-29 fall back to the legacy
+   IMMERSIVE_STICKY flag set. Called from onCreate and re-applied
+   in onWindowFocusChanged. Edge swipe brings the bars back
+   temporarily (standard Android immersive behavior).
+3. STATUS LABEL CENTERED: statusLabel (the "Playing: ..." line)
+   now has Gravity.CENTER_HORIZONTAL — v2's text hugged the left.
+4. EQUAL TOP BUTTONS: all four top-row buttons (Load VMU, Save,
+   VMU Link, VMU Screen) now share ONE size spec via a new
+   topButtonLp() helper — width 0 with weight 1 and one fixed
+   height of 52dp; the only per-slot difference is the 6dp gap
+   after non-last buttons. makeTopButton also sets minHeight 0
+   and singleLine so "VMU Screen" can't wrap or size differently.
+5. B BUTTON BLUE: B is now #2196F3 with white text (was yellow
+   #FFC90E with dark text — the yellow constant is gone from the
+   source). Xue named no hex; #2196F3 (Material Blue 500) is the
+   pick — bright, clearly blue, pairs with A's #ED1C24 red.
+   A stays red, D-pad stays white, Sleep unchanged (slate pill).
+
+UNTOUCHED, verified: vmu_link.cpp sha256 dfc439fa...e99c and
+vmu_link.h 850c4601... — byte-identical to XD's Fix 15 copies,
+hashed before and after the build; the whole libevmu tree hash
+is likewise unchanged (c9b575f8...). VMU Screen GL pipeline and
+settings untouched; icon untouched; update checker untouched
+(TheXeffect/vmu string verified in the shipped dex — repo has a
+release now, so the checker is live; it compares against
+versionName 1.2). Dex verification: enterImmersive method and
+WindowInsetsController/systemBars references present in
+MainActivity. NOT device-verified: the immersive behavior, the
+raised cluster's feel, and the equal sizing on Xue's phone —
+that's his install test.

@@ -1,0 +1,730 @@
+=== memory gate ===
+MemAvailable: 314652 kB
+MemAvailable: 304304 kB
+MemAvailable: 311576 kB
+MemAvailable: 329296 kB
+MemAvailable: 328340 kB
+MemAvailable: 293556 kB
+MemAvailable: 276884 kB
+MemAvailable: 272252 kB
+MemAvailable: 281296 kB
+MemAvailable: 255044 kB
+MemAvailable: 219728 kB
+MemAvailable: 254032 kB
+MemAvailable: 528388 kB
+MemAvailable: 507996 kB
+MemAvailable: 443324 kB
+MemAvailable: 336180 kB
+MemAvailable: 311124 kB
+MemAvailable: 278872 kB
+MemAvailable: 276892 kB
+MemAvailable: 370628 kB
+MemAvailable: 252112 kB
+MemAvailable: 301204 kB
+MemAvailable: 280008 kB
+MemAvailable: 273048 kB
+MemAvailable: 154280 kB
+MemAvailable: 269836 kB
+MemAvailable: 236668 kB
+MemAvailable: 246368 kB
+MemAvailable: 281628 kB
+MemAvailable: 261368 kB
+MemAvailable: 242664 kB
+MemAvailable: 244464 kB
+MemAvailable: 260752 kB
+MemAvailable: 292196 kB
+MemAvailable: 261616 kB
+MemAvailable: 229804 kB
+MemAvailable: 223592 kB
+MemAvailable: 235852 kB
+MemAvailable: 253856 kB
+MemAvailable: 257432 kB
+MemAvailable: 174748 kB
+MemAvailable: 331580 kB
+MemAvailable: 308500 kB
+MemAvailable: 262288 kB
+MemAvailable: 151356 kB
+MemAvailable: 218608 kB
+MemAvailable: 221944 kB
+MemAvailable: 222488 kB
+MemAvailable: 358124 kB
+MemAvailable: 350260 kB
+MemAvailable: 289604 kB
+MemAvailable: 286672 kB
+MemAvailable: 114064 kB
+MemAvailable: 456948 kB
+MemAvailable: 421452 kB
+MemAvailable: 354176 kB
+MemAvailable: 383064 kB
+MemAvailable: 319008 kB
+MemAvailable: 295652 kB
+MemAvailable: 318192 kB
+MemAvailable: 318912 kB
+MemAvailable: 274900 kB
+MemAvailable: 234912 kB
+MemAvailable: 525436 kB
+MemAvailable: 470548 kB
+MemAvailable: 388396 kB
+MemAvailable: 394056 kB
+MemAvailable: 370900 kB
+MemAvailable: 332636 kB
+MemAvailable: 322096 kB
+MemAvailable: 246644 kB
+MemAvailable: 231860 kB
+MemAvailable: 228536 kB
+MemAvailable: 209216 kB
+MemAvailable: 263284 kB
+MemAvailable: 240628 kB
+MemAvailable: 815620 kB
+MemAvailable: 711700 kB
+MemAvailable: 558592 kB
+MemAvailable: 658376 kB
+MemAvailable: 616340 kB
+MemAvailable: 599532 kB
+MemAvailable: 529204 kB
+MemAvailable: 516120 kB
+MemAvailable: 490080 kB
+MemAvailable: 424208 kB
+MemAvailable: 414352 kB
+MemAvailable: 414080 kB
+MemAvailable: 370628 kB
+MemAvailable: 404964 kB
+KS_PASS length: 10; KEY_PASS length: 10
+=== native: CMake configure (arm64-v8a, API 28) ===
+-- The C compiler identification is Clang 21.0.0
+-- The CXX compiler identification is Clang 21.0.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /home/hatch/workspace/android-toolchain/sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/bin/clang - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /home/hatch/workspace/android-toolchain/sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Looking for pthread.h
+-- Looking for pthread.h - found
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Failed
+-- Looking for pthread_create in pthreads
+-- Looking for pthread_create in pthreads - not found
+-- Looking for pthread_create in pthread
+-- Looking for pthread_create in pthread - not found
+-- Check if compiler accepts -pthread
+-- Check if compiler accepts -pthread - yes
+-- Found Threads: TRUE  
+-- Creating build script for LZ4 version: 1.10.0
+-- Performing Test CFLAG_pedantic_errors
+-- Performing Test CFLAG_pedantic_errors - Success
+-- Performing Test CFLAG_Wall
+-- Performing Test CFLAG_Wall - Success
+-- Performing Test CFLAG_Wextra
+-- Performing Test CFLAG_Wextra - Success
+-- Performing Test CFLAG_Wundef
+-- Performing Test CFLAG_Wundef - Success
+-- Performing Test CFLAG_Wcast_qual
+-- Performing Test CFLAG_Wcast_qual - Success
+-- Performing Test CFLAG_Wcast_align
+-- Performing Test CFLAG_Wcast_align - Success
+-- Performing Test CFLAG_Wshadow
+-- Performing Test CFLAG_Wshadow - Success
+-- Performing Test CFLAG_Wswitch_enum
+-- Performing Test CFLAG_Wswitch_enum - Success
+-- Performing Test CFLAG_Wdeclaration_after_statement
+-- Performing Test CFLAG_Wdeclaration_after_statement - Success
+-- Performing Test CFLAG_Wstrict_prototypes
+-- Performing Test CFLAG_Wstrict_prototypes - Success
+-- Performing Test CFLAG_Wpointer_arith
+-- Performing Test CFLAG_Wpointer_arith - Success
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /home/hatch/workspace/xvmu/build/native
+=== native: build libxvmu.so ===
+[1/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/meta/instances/gimbal_context.c.o
+[2/133] Building CXX object CMakeFiles/xvmu.dir/xvmu_jni.cpp.o
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/xvmu_jni.cpp:40:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/vmu_link.h:40:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/evmu_device.h:18:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/../hw/evmu_rom.h:25:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/gimbal_date_time.h:20:
+/home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/../platform/gimbal_time_.h:14:9: warning: 'TIME_UTC' macro redefined [-Wmacro-redefined]
+   14 | #define TIME_UTC 1
+      |         ^
+/home/hatch/workspace/android-toolchain/sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/time.h:447:9: note: previous definition is here
+  447 | #define TIME_UTC (CLOCK_REALTIME+1)
+      |         ^
+1 warning generated.
+[3/133] Building CXX object CMakeFiles/xvmu.dir/vmu_link.cpp.o
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/vmu_link.cpp:34:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/vmu_link.h:40:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/evmu_device.h:18:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/../hw/evmu_rom.h:25:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/gimbal_date_time.h:20:
+/home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/../platform/gimbal_time_.h:14:9: warning: 'TIME_UTC' macro redefined [-Wmacro-redefined]
+   14 | #define TIME_UTC 1
+      |         ^
+/home/hatch/workspace/android-toolchain/sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/time.h:447:9: note: previous definition is here
+  447 | #define TIME_UTC (CLOCK_REALTIME+1)
+      |         ^
+1 warning generated.
+[4/133] Building C object libevmu/lib/CMakeFiles/libLibElysianVMU.dir/source/types/evmu_peripheral.c.o
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/source/types/evmu_peripheral.c:2:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/evmu_device.h:18:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/../hw/evmu_rom.h:25:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/gimbal_date_time.h:20:
+/home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/../platform/gimbal_time_.h:14:9: warning: 'TIME_UTC' macro redefined [-Wmacro-redefined]
+   14 | #define TIME_UTC 1
+      |         ^
+/home/hatch/workspace/android-toolchain/sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/time.h:447:9: note: previous definition is here
+  447 | #define TIME_UTC (CLOCK_REALTIME+1)
+      |         ^
+1 warning generated.
+[5/133] Building C object libevmu/lib/CMakeFiles/libLibElysianVMU.dir/source/types/evmu_ibehavior.c.o
+[6/133] Building C object libevmu/lib/CMakeFiles/libLibElysianVMU.dir/source/types/evmu_emulator.c.o
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/source/types/evmu_emulator.c:2:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/evmu_device.h:18:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/../hw/evmu_rom.h:25:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/gimbal_date_time.h:20:
+/home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/../platform/gimbal_time_.h:14:9: warning: 'TIME_UTC' macro redefined [-Wmacro-redefined]
+   14 | #define TIME_UTC 1
+      |         ^
+/home/hatch/workspace/android-toolchain/sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/time.h:447:9: note: previous definition is here
+  447 | #define TIME_UTC (CLOCK_REALTIME+1)
+      |         ^
+1 warning generated.
+[7/133] Building C object libevmu/lib/CMakeFiles/libLibElysianVMU.dir/source/types/evmu_imemory.c.o
+[8/133] Building C object libevmu/lib/CMakeFiles/libLibElysianVMU.dir/source/hw/evmu_battery.c.o
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/source/hw/evmu_battery.c:1:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/source/hw/evmu_device_.h:4:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/evmu_device.h:18:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/../hw/evmu_rom.h:25:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/gimbal_date_time.h:20:
+/home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/../platform/gimbal_time_.h:14:9: warning: 'TIME_UTC' macro redefined [-Wmacro-redefined]
+   14 | #define TIME_UTC 1
+      |         ^
+/home/hatch/workspace/android-toolchain/sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/time.h:447:9: note: previous definition is here
+  447 | #define TIME_UTC (CLOCK_REALTIME+1)
+      |         ^
+1 warning generated.
+[9/133] Building C object libevmu/lib/CMakeFiles/libLibElysianVMU.dir/source/fs/evmu_file_manager.c.o
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/source/fs/evmu_file_manager.c:1:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/fs/evmu_file_manager.h:15:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/fs/evmu_fat.h:30:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/fs/evmu_fs_utils.h:16:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/gimbal_date_time.h:20:
+/home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/../platform/gimbal_time_.h:14:9: warning: 'TIME_UTC' macro redefined [-Wmacro-redefined]
+   14 | #define TIME_UTC 1
+      |         ^
+/home/hatch/workspace/android-toolchain/sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/time.h:447:9: note: previous definition is here
+  447 | #define TIME_UTC (CLOCK_REALTIME+1)
+      |         ^
+1 warning generated.
+[10/133] Building C object libevmu/lib/CMakeFiles/libLibElysianVMU.dir/source/hw/evmu_buzzer.c.o
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/source/hw/evmu_buzzer.c:3:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/source/hw/evmu_device_.h:4:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/evmu_device.h:18:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/../hw/evmu_rom.h:25:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/gimbal_date_time.h:20:
+/home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/../platform/gimbal_time_.h:14:9: warning: 'TIME_UTC' macro redefined [-Wmacro-redefined]
+   14 | #define TIME_UTC 1
+      |         ^
+/home/hatch/workspace/android-toolchain/sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/time.h:447:9: note: previous definition is here
+  447 | #define TIME_UTC (CLOCK_REALTIME+1)
+      |         ^
+1 warning generated.
+[11/133] Building C object libevmu/lib/CMakeFiles/libLibElysianVMU.dir/source/hw/evmu_device.c.o
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/source/hw/evmu_device.c:1:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/evmu_device.h:18:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/../hw/evmu_rom.h:25:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/gimbal_date_time.h:20:
+/home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/../platform/gimbal_time_.h:14:9: warning: 'TIME_UTC' macro redefined [-Wmacro-redefined]
+   14 | #define TIME_UTC 1
+      |         ^
+/home/hatch/workspace/android-toolchain/sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/time.h:447:9: note: previous definition is here
+  447 | #define TIME_UTC (CLOCK_REALTIME+1)
+      |         ^
+1 warning generated.
+[12/133] Building C object libevmu/lib/CMakeFiles/libLibElysianVMU.dir/source/hw/evmu_cpu.c.o
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/source/hw/evmu_cpu.c:6:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/source/hw/evmu_device_.h:4:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/evmu_device.h:18:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/../hw/evmu_rom.h:25:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/gimbal_date_time.h:20:
+/home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/../platform/gimbal_time_.h:14:9: warning: 'TIME_UTC' macro redefined [-Wmacro-redefined]
+   14 | #define TIME_UTC 1
+      |         ^
+/home/hatch/workspace/android-toolchain/sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/time.h:447:9: note: previous definition is here
+  447 | #define TIME_UTC (CLOCK_REALTIME+1)
+      |         ^
+1 warning generated.
+[13/133] Building C object libevmu/lib/CMakeFiles/libLibElysianVMU.dir/source/fs/evmu_icondata.c.o
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/source/fs/evmu_icondata.c:1:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/fs/evmu_icondata.h:50:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/fs/evmu_fat.h:30:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/fs/evmu_fs_utils.h:16:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/gimbal_date_time.h:20:
+/home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/../platform/gimbal_time_.h:14:9: warning: 'TIME_UTC' macro redefined [-Wmacro-redefined]
+   14 | #define TIME_UTC 1
+      |         ^
+/home/hatch/workspace/android-toolchain/sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/time.h:447:9: note: previous definition is here
+  447 | #define TIME_UTC (CLOCK_REALTIME+1)
+      |         ^
+1 warning generated.
+[14/133] Building C object libevmu/lib/CMakeFiles/libLibElysianVMU.dir/__/legacy/source/formats/gyro_vmu_extra_bg_pvr.c.o
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/legacy/source/formats/gyro_vmu_extra_bg_pvr.c:2:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/../legacy/include/evmu-core/formats/gyro_vmu_vms.h:7:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/evmu_device.h:18:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/../hw/evmu_rom.h:25:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/gimbal_date_time.h:20:
+/home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/../platform/gimbal_time_.h:14:9: warning: 'TIME_UTC' macro redefined [-Wmacro-redefined]
+   14 | #define TIME_UTC 1
+      |         ^
+/home/hatch/workspace/android-toolchain/sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/time.h:447:9: note: previous definition is here
+  447 | #define TIME_UTC (CLOCK_REALTIME+1)
+      |         ^
+1 warning generated.
+[15/133] Building C object libevmu/lib/CMakeFiles/libLibElysianVMU.dir/source/fs/evmu_fat.c.o
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/source/fs/evmu_fat.c:1:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/fs/evmu_fat.h:30:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/fs/evmu_fs_utils.h:16:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/gimbal_date_time.h:20:
+/home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/../platform/gimbal_time_.h:14:9: warning: 'TIME_UTC' macro redefined [-Wmacro-redefined]
+   14 | #define TIME_UTC 1
+      |         ^
+/home/hatch/workspace/android-toolchain/sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/time.h:447:9: note: previous definition is here
+  447 | #define TIME_UTC (CLOCK_REALTIME+1)
+      |         ^
+/home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/source/fs/evmu_fat.c:362:21: warning: initializing 'EvmuBlock *' (aka 'unsigned short *') with an expression of type 'const void *' discards qualifiers [-Wincompatible-pointer-types-discards-qualifiers]
+  362 |     EvmuBlock*      pFatTable  = EvmuFat_blockData(pSelf, tableBlock);
+      |                     ^            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/source/fs/evmu_fat.c:438:27: warning: initializing 'EvmuDirEntry *' (aka 'struct EvmuDirEntry *') with an expression of type 'const void *' discards qualifiers [-Wincompatible-pointer-types-discards-qualifiers]
+  438 |     EvmuDirEntry*         pEntry   = EvmuFat_blockData(pSelf, dirBlock);
+      |                           ^          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+3 warnings generated.
+[16/133] Building C object libevmu/lib/CMakeFiles/libLibElysianVMU.dir/source/fs/evmu_fs_utils.c.o
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/source/fs/evmu_fs_utils.c:1:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/fs/evmu_fs_utils.h:16:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/gimbal_date_time.h:20:
+/home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/../platform/gimbal_time_.h:14:9: warning: 'TIME_UTC' macro redefined [-Wmacro-redefined]
+   14 | #define TIME_UTC 1
+      |         ^
+/home/hatch/workspace/android-toolchain/sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/time.h:447:9: note: previous definition is here
+  447 | #define TIME_UTC (CLOCK_REALTIME+1)
+      |         ^
+1 warning generated.
+[17/133] Building C object libevmu/lib/CMakeFiles/libLibElysianVMU.dir/source/fs/evmu_vmi.c.o
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/source/fs/evmu_vmi.c:1:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/fs/evmu_vmi.h:39:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/fs/evmu_fat.h:30:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/fs/evmu_fs_utils.h:16:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/gimbal_date_time.h:20:
+/home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/../platform/gimbal_time_.h:14:9: warning: 'TIME_UTC' macro redefined [-Wmacro-redefined]
+   14 | #define TIME_UTC 1
+      |         ^
+/home/hatch/workspace/android-toolchain/sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/time.h:447:9: note: previous definition is here
+  447 | #define TIME_UTC (CLOCK_REALTIME+1)
+      |         ^
+1 warning generated.
+[18/133] Building C object libevmu/lib/CMakeFiles/libLibElysianVMU.dir/source/fs/evmu_nexus.c.o
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/source/fs/evmu_nexus.c:1:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/fs/evmu_nexus.h:15:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/fs/evmu_fs_utils.h:16:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/gimbal_date_time.h:20:
+/home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/../platform/gimbal_time_.h:14:9: warning: 'TIME_UTC' macro redefined [-Wmacro-redefined]
+   14 | #define TIME_UTC 1
+      |         ^
+/home/hatch/workspace/android-toolchain/sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/time.h:447:9: note: previous definition is here
+  447 | #define TIME_UTC (CLOCK_REALTIME+1)
+      |         ^
+1 warning generated.
+[19/133] Building C object libevmu/lib/CMakeFiles/libLibElysianVMU.dir/source/hw/evmu_gamepad.c.o
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/source/hw/evmu_gamepad.c:3:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/source/hw/evmu_device_.h:4:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/evmu_device.h:18:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/../hw/evmu_rom.h:25:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/gimbal_date_time.h:20:
+/home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/../platform/gimbal_time_.h:14:9: warning: 'TIME_UTC' macro redefined [-Wmacro-redefined]
+   14 | #define TIME_UTC 1
+      |         ^
+/home/hatch/workspace/android-toolchain/sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/time.h:447:9: note: previous definition is here
+  447 | #define TIME_UTC (CLOCK_REALTIME+1)
+      |         ^
+1 warning generated.
+[20/133] Building C object libevmu/lib/CMakeFiles/libLibElysianVMU.dir/source/fs/evmu_vms.c.o
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/source/fs/evmu_vms.c:1:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/fs/evmu_vms.h:25:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/fs/evmu_fat.h:30:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/fs/evmu_fs_utils.h:16:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/gimbal_date_time.h:20:
+/home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/../platform/gimbal_time_.h:14:9: warning: 'TIME_UTC' macro redefined [-Wmacro-redefined]
+   14 | #define TIME_UTC 1
+      |         ^
+/home/hatch/workspace/android-toolchain/sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/time.h:447:9: note: previous definition is here
+  447 | #define TIME_UTC (CLOCK_REALTIME+1)
+      |         ^
+1 warning generated.
+[21/133] Building C object libevmu/lib/CMakeFiles/libLibElysianVMU.dir/source/events/evmu_clock_event.c.o
+[22/133] Building C object libevmu/lib/CMakeFiles/libLibElysianVMU.dir/source/hw/evmu_isa.c.o
+[23/133] Building C object libevmu/lib/CMakeFiles/libLibElysianVMU.dir/source/hw/evmu_pic.c.o
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/source/hw/evmu_pic.c:3:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/source/hw/evmu_ram_.h:12:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/evmu_rom.h:25:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/gimbal_date_time.h:20:
+/home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/../platform/gimbal_time_.h:14:9: warning: 'TIME_UTC' macro redefined [-Wmacro-redefined]
+   14 | #define TIME_UTC 1
+      |         ^
+/home/hatch/workspace/android-toolchain/sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/time.h:447:9: note: previous definition is here
+  447 | #define TIME_UTC (CLOCK_REALTIME+1)
+      |         ^
+1 warning generated.
+[24/133] Building C object libevmu/lib/CMakeFiles/libLibElysianVMU.dir/source/hw/evmu_ram.c.o
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/source/hw/evmu_ram.c:3:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/source/hw/evmu_ram_.h:12:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/evmu_rom.h:25:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/gimbal_date_time.h:20:
+/home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/../platform/gimbal_time_.h:14:9: warning: 'TIME_UTC' macro redefined [-Wmacro-redefined]
+   14 | #define TIME_UTC 1
+      |         ^
+/home/hatch/workspace/android-toolchain/sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/time.h:447:9: note: previous definition is here
+  447 | #define TIME_UTC (CLOCK_REALTIME+1)
+      |         ^
+1 warning generated.
+[25/133] Building C object libevmu/lib/CMakeFiles/libLibElysianVMU.dir/source/hw/evmu_clock.c.o
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/source/hw/evmu_clock.c:5:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/source/hw/evmu_device_.h:4:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/evmu_device.h:18:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/../hw/evmu_rom.h:25:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/gimbal_date_time.h:20:
+/home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/../platform/gimbal_time_.h:14:9: warning: 'TIME_UTC' macro redefined [-Wmacro-redefined]
+   14 | #define TIME_UTC 1
+      |         ^
+/home/hatch/workspace/android-toolchain/sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/time.h:447:9: note: previous definition is here
+  447 | #define TIME_UTC (CLOCK_REALTIME+1)
+      |         ^
+1 warning generated.
+[26/133] Building C object libevmu/lib/CMakeFiles/libLibElysianVMU.dir/source/hw/evmu_lcd.c.o
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/source/hw/evmu_lcd.c:2:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/source/hw/evmu_device_.h:4:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/evmu_device.h:18:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/../hw/evmu_rom.h:25:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/gimbal_date_time.h:20:
+/home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/../platform/gimbal_time_.h:14:9: warning: 'TIME_UTC' macro redefined [-Wmacro-redefined]
+   14 | #define TIME_UTC 1
+      |         ^
+/home/hatch/workspace/android-toolchain/sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/time.h:447:9: note: previous definition is here
+  447 | #define TIME_UTC (CLOCK_REALTIME+1)
+      |         ^
+1 warning generated.
+[27/133] Building C object libevmu/lib/CMakeFiles/libLibElysianVMU.dir/source/events/evmu_memory_event.c.o
+[28/133] Building C object libevmu/lib/CMakeFiles/libLibElysianVMU.dir/source/hw/evmu_flash.c.o
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/source/hw/evmu_flash.c:3:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/evmu_device.h:18:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/../hw/evmu_rom.h:25:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/gimbal_date_time.h:20:
+/home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/../platform/gimbal_time_.h:14:9: warning: 'TIME_UTC' macro redefined [-Wmacro-redefined]
+   14 | #define TIME_UTC 1
+      |         ^
+/home/hatch/workspace/android-toolchain/sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/time.h:447:9: note: previous definition is here
+  447 | #define TIME_UTC (CLOCK_REALTIME+1)
+      |         ^
+1 warning generated.
+[29/133] Building C object libevmu/lib/CMakeFiles/libLibElysianVMU.dir/source/hw/evmu_timers.c.o
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/source/hw/evmu_timers.c:2:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/source/hw/evmu_ram_.h:12:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/evmu_rom.h:25:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/gimbal_date_time.h:20:
+/home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/../platform/gimbal_time_.h:14:9: warning: 'TIME_UTC' macro redefined [-Wmacro-redefined]
+   14 | #define TIME_UTC 1
+      |         ^
+/home/hatch/workspace/android-toolchain/sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/time.h:447:9: note: previous definition is here
+  447 | #define TIME_UTC (CLOCK_REALTIME+1)
+      |         ^
+1 warning generated.
+[30/133] Building C object libevmu/lib/CMakeFiles/libLibElysianVMU.dir/source/hw/evmu_rom.c.o
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/source/hw/evmu_rom.c:1:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/source/hw/evmu_rom_.h:4:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/evmu_rom.h:25:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/gimbal_date_time.h:20:
+/home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/../platform/gimbal_time_.h:14:9: warning: 'TIME_UTC' macro redefined [-Wmacro-redefined]
+   14 | #define TIME_UTC 1
+      |         ^
+/home/hatch/workspace/android-toolchain/sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/time.h:447:9: note: previous definition is here
+  447 | #define TIME_UTC (CLOCK_REALTIME+1)
+      |         ^
+1 warning generated.
+[31/133] Building C object libevmu/lib/CMakeFiles/libLibElysianVMU.dir/source/hw/evmu_wram.c.o
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/source/hw/evmu_wram.c:3:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/source/hw/evmu_ram_.h:12:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/evmu_rom.h:25:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/gimbal_date_time.h:20:
+/home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/../platform/gimbal_time_.h:14:9: warning: 'TIME_UTC' macro redefined [-Wmacro-redefined]
+   14 | #define TIME_UTC 1
+      |         ^
+/home/hatch/workspace/android-toolchain/sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/time.h:447:9: note: previous definition is here
+  447 | #define TIME_UTC (CLOCK_REALTIME+1)
+      |         ^
+1 warning generated.
+[32/133] Building C object libevmu/lib/CMakeFiles/libLibElysianVMU.dir/source/hw/evmu_sio.c.o
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/source/hw/evmu_sio.c:33:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/evmu_device.h:18:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/../hw/evmu_rom.h:25:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/gimbal_date_time.h:20:
+/home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/../platform/gimbal_time_.h:14:9: warning: 'TIME_UTC' macro redefined [-Wmacro-redefined]
+   14 | #define TIME_UTC 1
+      |         ^
+/home/hatch/workspace/android-toolchain/sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/time.h:447:9: note: previous definition is here
+  447 | #define TIME_UTC (CLOCK_REALTIME+1)
+      |         ^
+1 warning generated.
+[33/133] Building C object libevmu/lib/CMakeFiles/libLibElysianVMU.dir/__/legacy/source/formats/gyro_vmu_icondata.c.o
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/legacy/source/formats/gyro_vmu_icondata.c:6:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/../legacy/include/evmu-core/formats/gyro_vmu_vms.h:7:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/evmu_device.h:18:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/../hw/evmu_rom.h:25:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/gimbal_date_time.h:20:
+/home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/../platform/gimbal_time_.h:14:9: warning: 'TIME_UTC' macro redefined [-Wmacro-redefined]
+   14 | #define TIME_UTC 1
+      |         ^
+/home/hatch/workspace/android-toolchain/sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/time.h:447:9: note: previous definition is here
+  447 | #define TIME_UTC (CLOCK_REALTIME+1)
+      |         ^
+1 warning generated.
+[34/133] Building C object libevmu/lib/CMakeFiles/libLibElysianVMU.dir/__/legacy/source/formats/gyro_vmu_pso_img.c.o
+[35/133] Building C object libevmu/lib/CMakeFiles/libLibElysianVMU.dir/__/legacy/source/gyro_vmu_flash.c.o
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/legacy/source/gyro_vmu_flash.c:1:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/../legacy/include/evmu-core/gyro_vmu_flash.h:7:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/evmu_device.h:18:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/../hw/evmu_rom.h:25:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/gimbal_date_time.h:20:
+/home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/../platform/gimbal_time_.h:14:9: warning: 'TIME_UTC' macro redefined [-Wmacro-redefined]
+   14 | #define TIME_UTC 1
+      |         ^
+/home/hatch/workspace/android-toolchain/sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/time.h:447:9: note: previous definition is here
+  447 | #define TIME_UTC (CLOCK_REALTIME+1)
+      |         ^
+/home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/legacy/source/gyro_vmu_flash.c:32:43: warning: passing 'const EvmuNewFileInfo *' (aka 'const struct EvmuNewFileInfo *') to parameter of type 'EvmuNewFileInfo *' (aka 'struct EvmuNewFileInfo *') discards qualifiers [-Wincompatible-pointer-types-discards-qualifiers]
+   32 |     pEntry = EvmuFileManager_alloc(pSelf, pInfo, pData);
+      |                                           ^~~~~
+/home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/../fs/evmu_file_manager.h:122:68: note: passing argument to parameter 'pInfo' here
+  122 |                                                   EvmuNewFileInfo* pInfo,
+      |                                                                    ^
+2 warnings generated.
+[36/133] Building C object libevmu/lib/CMakeFiles/libLibElysianVMU.dir/__/legacy/source/formats/gyro_vmu_vmi.c.o
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/legacy/source/formats/gyro_vmu_vmi.c:2:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/../legacy/include/evmu-core/formats/gyro_vmu_vms.h:7:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/evmu_device.h:18:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/../hw/evmu_rom.h:25:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/gimbal_date_time.h:20:
+/home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/../platform/gimbal_time_.h:14:9: warning: 'TIME_UTC' macro redefined [-Wmacro-redefined]
+   14 | #define TIME_UTC 1
+      |         ^
+/home/hatch/workspace/android-toolchain/sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/time.h:447:9: note: previous definition is here
+  447 | #define TIME_UTC (CLOCK_REALTIME+1)
+      |         ^
+1 warning generated.
+[37/133] Building C object libevmu/lib/CMakeFiles/libLibElysianVMU.dir/__/legacy/source/formats/gyro_vmu_vms.c.o
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/legacy/source/formats/gyro_vmu_vms.c:1:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/../legacy/include/evmu-core/formats/gyro_vmu_vms.h:7:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/evmu_device.h:18:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/../hw/evmu_rom.h:25:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/gimbal_date_time.h:20:
+/home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/../platform/gimbal_time_.h:14:9: warning: 'TIME_UTC' macro redefined [-Wmacro-redefined]
+   14 | #define TIME_UTC 1
+      |         ^
+/home/hatch/workspace/android-toolchain/sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/time.h:447:9: note: previous definition is here
+  447 | #define TIME_UTC (CLOCK_REALTIME+1)
+      |         ^
+1 warning generated.
+[38/133] Building CXX object libevmu/lib/CMakeFiles/libLibElysianVMU.dir/__/legacy/wrappers/cpp/source/evmu_device.cpp.o
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/legacy/wrappers/cpp/source/evmu_device.cpp:1:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/../legacy/wrappers/cpp/include/evmu-core-cpp/evmu_device.hpp:7:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/../legacy/wrappers/cpp/include/evmu-core-cpp/evmu_flash.hpp:7:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/../legacy/include/evmu-core/gyro_vmu_flash.h:7:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/evmu_device.h:18:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/../hw/evmu_rom.h:25:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/gimbal_date_time.h:20:
+/home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/../platform/gimbal_time_.h:14:9: warning: 'TIME_UTC' macro redefined [-Wmacro-redefined]
+   14 | #define TIME_UTC 1
+      |         ^
+/home/hatch/workspace/android-toolchain/sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/time.h:447:9: note: previous definition is here
+  447 | #define TIME_UTC (CLOCK_REALTIME+1)
+      |         ^
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/legacy/wrappers/cpp/source/evmu_device.cpp:1:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/../legacy/wrappers/cpp/include/evmu-core-cpp/evmu_device.hpp:7:
+/home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/../legacy/wrappers/cpp/include/evmu-core-cpp/evmu_flash.hpp:390:5: warning: 'strncpy' size argument is too large; destination buffer has size 16, but size argument is 32 [-Wfortify-source]
+  390 |     strncpy(_info->vmuDesc, desc.c_str(), VMU_VMS_FILE_INFO_DC_DESC_SIZE);
+      |     ^
+2 warnings generated.
+[39/133] Building C object libevmu/lib/CMakeFiles/libLibElysianVMU.dir/source/types/evmu_marshal.c.o
+[40/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/algorithms/gimbal_compression.c.o
+[41/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/algorithms/gimbal_hash.c.o
+[42/133] Building CXX object libevmu/lib/CMakeFiles/libLibElysianVMU.dir/__/legacy/wrappers/cpp/source/evmu_flash.cpp.o
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/legacy/wrappers/cpp/source/evmu_flash.cpp:1:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/../legacy/wrappers/cpp/include/evmu-core-cpp/evmu_flash.hpp:7:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/../legacy/include/evmu-core/gyro_vmu_flash.h:7:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/evmu_device.h:18:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/api/evmu/hw/../hw/evmu_rom.h:25:
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/gimbal_date_time.h:20:
+/home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/lib/libgimbal/lib/api/gimbal/utils/../platform/gimbal_time_.h:14:9: warning: 'TIME_UTC' macro redefined [-Wmacro-redefined]
+   14 | #define TIME_UTC 1
+      |         ^
+/home/hatch/workspace/android-toolchain/sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/time.h:447:9: note: previous definition is here
+  447 | #define TIME_UTC (CLOCK_REALTIME+1)
+      |         ^
+In file included from /home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/legacy/wrappers/cpp/source/evmu_flash.cpp:1:
+/home/hatch/workspace/xvmu/app/src/main/cpp/libevmu/lib/../legacy/wrappers/cpp/include/evmu-core-cpp/evmu_flash.hpp:390:5: warning: 'strncpy' size argument is too large; destination buffer has size 16, but size argument is 32 [-Wfortify-source]
+  390 |     strncpy(_info->vmuDesc, desc.c_str(), VMU_VMS_FILE_INFO_DC_DESC_SIZE);
+      |     ^
+2 warnings generated.
+[43/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/algorithms/gimbal_md5.c.o
+[44/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/algorithms/gimbal_numeric.c.o
+[45/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/algorithms/gimbal_random.c.o
+[46/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/algorithms/gimbal_sort.c.o
+[47/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/algorithms/gimbal_sha1.c.o
+[48/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/allocators/gimbal_arena_allocator.c.o
+[49/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/allocators/gimbal_pool_allocator.c.o
+[50/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/allocators/gimbal_scope_allocator.c.o
+[51/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/allocators/gimbal_allocation_tracker.c.o
+[52/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/containers/gimbal_hash_set.c.o
+[53/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/containers/gimbal_linked_list.c.o
+[54/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/containers/gimbal_tree_set.c.o
+[55/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/containers/gimbal_doubly_linked_list.c.o
+[56/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/containers/gimbal_nary_tree.c.o
+[57/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/containers/gimbal_array_map.c.o
+[58/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/containers/gimbal_ring_buffer.c.o
+[59/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/containers/gimbal_array_list.c.o
+[60/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/containers/gimbal_array_deque.c.o
+[61/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/containers/gimbal_ring_list.c.o
+[62/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/containers/gimbal_array_heap.c.o
+[63/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/core/gimbal_thd.c.o
+[64/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/core/gimbal_library.c.o
+[65/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/core/gimbal_app.c.o
+[66/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/core/gimbal_thread.c.o
+[67/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/core/gimbal_module.c.o
+[68/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/core/gimbal_logger.c.o
+[69/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/core/gimbal_exception.c.o
+[70/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/core/gimbal_error.c.o
+[71/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/core/gimbal_main_loop.c.o
+[72/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/meta/classes/gimbal_bit_struct.c.o
+[73/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/meta/classes/gimbal_class.c.o
+[74/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/meta/classes/gimbal_opaque.c.o
+[75/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/meta/classes/gimbal_flags.c.o
+[76/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/meta/classes/gimbal_enum.c.o
+[77/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/meta/ifaces/gimbal_ievent_receiver.c.o
+[78/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/meta/ifaces/gimbal_iallocator.c.o
+[79/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/meta/ifaces/gimbal_ilogger.c.o
+[80/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/meta/ifaces/gimbal_iplugin.c.o
+[81/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/meta/ifaces/gimbal_interface.c.o
+[82/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/meta/classes/gimbal_primitives.c.o
+[83/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/meta/ifaces/gimbal_itable_variant.c.o
+[84/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/meta/ifaces/gimbal_ivariant.c.o
+[85/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/meta/instances/gimbal_event.c.o
+[86/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/meta/instances/gimbal_instance.c.o
+[87/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/meta/instances/gimbal_box.c.o
+[88/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/meta/instances/gimbal_object.c.o
+[89/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/meta/properties/gimbal_property.c.o
+[90/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/meta/signals/gimbal_marshal.c.o
+[91/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/meta/signals/gimbal_closure.c.o
+[92/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/meta/signals/gimbal_signal.c.o
+[93/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/meta/signals/gimbal_c_closure.c.o
+[94/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/meta/signals/gimbal_class_closure.c.o
+[95/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/meta/signals/gimbal_signal_closure.c.o
+[96/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/meta/types/gimbal_type.c.o
+[97/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/meta/types/gimbal_pointer.c.o
+[98/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/platform/gimbal_time_.c.o
+[99/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/strings/gimbal_quark.c.o
+[100/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/strings/gimbal_string_ref.c.o
+[101/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/strings/gimbal_string_buffer.c.o
+[102/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/meta/types/gimbal_variant.c.o
+[103/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/strings/gimbal_string.c.o
+[104/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/strings/gimbal_pattern.c.o
+[105/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/strings/gimbal_string_list.c.o
+[106/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/strings/gimbal_string_view.c.o
+[107/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/test/gimbal_test_suite.c.o
+[108/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/test/gimbal_test_scenario.c.o
+[109/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/utils/gimbal_uuid.c.o
+[110/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/utils/gimbal_cmd_parser.c.o
+[111/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/utils/gimbal_version.c.o
+[112/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/utils/gimbal_ref.c.o
+[113/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/utils/gimbal_option_group.c.o
+[114/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/utils/gimbal_date_time.c.o
+[115/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/utils/gimbal_byte_array.c.o
+[116/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/utils/gimbal_bit_view.c.o
+[117/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/utils/gimbal_uri.c.o
+[118/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/utils/gimbal_settings.c.o
+[119/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/utils/gimbal_scanner.c.o
+[120/133] Building C object libevmu/lib/lib/libgimbal/lib/lib/tinycthread/CMakeFiles/tinycthread.dir/source/tinycthread.c.o
+[121/133] Building C object libevmu/lib/lib/libgimbal/lib/CMakeFiles/libGimbal.dir/source/utils/gimbal_timer.c.o
+[122/133] Linking C static library libevmu/lib/lib/libgimbal/lib/lib/tinycthread/libtinycthread.a
+[123/133] Building C object libevmu/lib/lib/libgimbal/lib/lib/tiny-regex-c/CMakeFiles/TinyRegexC.dir/re.c.o
+[124/133] Linking C static library libevmu/lib/lib/libgimbal/lib/lib/tiny-regex-c/libTinyRegexC.a
+[125/133] Building C object libevmu/lib/lib/libgimbal/lib/lib/lz4/build/cmake/CMakeFiles/lz4_static.dir/__/__/lib/lz4file.c.o
+[126/133] Building C object libevmu/lib/lib/libgimbal/lib/lib/lz4/build/cmake/CMakeFiles/lz4_static.dir/__/__/lib/lz4frame.c.o
+[127/133] Building C object libevmu/lib/lib/libgimbal/lib/lib/lz4/build/cmake/CMakeFiles/lz4_static.dir/__/__/lib/lz4.c.o
+[128/133] Building C object libevmu/lib/lib/libgimbal/lib/lib/lz4/build/cmake/CMakeFiles/lz4_static.dir/__/__/lib/xxhash.c.o
+[129/133] Building C object libevmu/lib/lib/libgimbal/lib/lib/lz4/build/cmake/CMakeFiles/lz4_static.dir/__/__/lib/lz4hc.c.o
+[130/133] Linking C static library libevmu/lib/lib/libgimbal/lib/lib/lz4/build/cmake/liblz4.a
+[131/133] Linking C static library libevmu/lib/lib/libgimbal/lib/liblibGimbal.a
+[132/133] Linking CXX static library libevmu/lib/liblibLibElysianVMU.a
+[133/133] Linking CXX shared library libxvmu.so
+-rwxrwx--- 1 root root 1868768 Dec 26 00:36 build/native/libxvmu.so
+=== aapt2 compile + link ===
+=== javac ===
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true -Djavax.net.ssl.trustStore=/home/hatch/workspace/.gradle-home/combined-truststore.p12 -Djavax.net.ssl.trustStorePassword=changeit -Djavax.net.ssl.trustStoreType=PKCS12
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+=== d8 ===
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true -Djavax.net.ssl.trustStore=/home/hatch/workspace/.gradle-home/combined-truststore.p12 -Djavax.net.ssl.trustStorePassword=changeit -Djavax.net.ssl.trustStoreType=PKCS12
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true -Djavax.net.ssl.trustStore=/home/hatch/workspace/.gradle-home/combined-truststore.p12 -Djavax.net.ssl.trustStorePassword=changeit -Djavax.net.ssl.trustStoreType=PKCS12
+total 64
+drwxrws--- 1 root root    22 Dec 26 00:36 .
+drwxrws--- 1 root root    82 Dec 26 00:36 ..
+-rw-rw---- 1 root root 65456 Dec 26 00:36 classes.dex
+=== package dex + native lib, zipalign, sign ===
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true -Djavax.net.ssl.trustStore=/home/hatch/workspace/.gradle-home/combined-truststore.p12 -Djavax.net.ssl.trustStorePassword=changeit -Djavax.net.ssl.trustStoreType=PKCS12
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true -Djavax.net.ssl.trustStore=/home/hatch/workspace/.gradle-home/combined-truststore.p12 -Djavax.net.ssl.trustStorePassword=changeit -Djavax.net.ssl.trustStoreType=PKCS12
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true -Djavax.net.ssl.trustStore=/home/hatch/workspace/.gradle-home/combined-truststore.p12 -Djavax.net.ssl.trustStorePassword=changeit -Djavax.net.ssl.trustStoreType=PKCS12
+=== verify ===
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true -Djavax.net.ssl.trustStore=/home/hatch/workspace/.gradle-home/combined-truststore.p12 -Djavax.net.ssl.trustStorePassword=changeit -Djavax.net.ssl.trustStoreType=PKCS12
+V3.0 Signer: certificate DN: CN=Pepper Mini, O=Xue, C=US
+V3.0 Signer: certificate SHA-256 digest: 68f5c96e8dde4b49f00017dc4ad46d4a7841d251da1963e594a1d7255fd64e76
+V3.0 Signer: certificate SHA-1 digest: 5418e11c550568551f6373598c329b91f531ceac
+V3.0 Signer: certificate MD5 digest: 8b611fa335b3b2164b95358d63c9e1b4
+package: name='com.xue.xvmu' versionCode='3' versionName='1.2' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+minSdkVersion:'28'
+targetSdkVersion:'36'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='android.permission.ACCESS_WIFI_STATE'
+Archive:  /home/hatch/workspace/your_files/XVMU.apk
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+     3016  1980-01-01 00:00   AndroidManifest.xml
+      372  1980-01-01 00:00   res/drawable/ic_launcher_background.xml
+    92016  1980-01-01 00:00   res/drawable-xxxhdpi-v4/ic_launcher_foreground.png
+     3758  1980-01-01 00:00   res/mipmap-mdpi-v4/ic_launcher.png
+     6933  1980-01-01 00:00   res/mipmap-hdpi-v4/ic_launcher.png
+    10362  1980-01-01 00:00   res/mipmap-xhdpi-v4/ic_launcher.png
+    19082  1980-01-01 00:00   res/mipmap-xxhdpi-v4/ic_launcher.png
+    29285  1980-01-01 00:00   res/mipmap-xxxhdpi-v4/ic_launcher.png
+      448  1980-01-01 00:00   res/mipmap-anydpi-v26/ic_launcher.xml
+     1748  1980-01-01 00:00   resources.arsc
+     5238  1980-01-01 00:00   assets/vmu_shaders/hq2x.fs
+     5447  1980-01-01 00:00   assets/vmu_shaders/mmpx.fs
+     9542  1980-01-01 00:00   assets/vmu_shaders/omniscale.fs
+      280  1980-01-01 00:00   assets/vmu_shaders/packs.txt
+     6858  1980-01-01 00:00   assets/vmu_shaders/xbr-lv2.fs
+     2178  1980-01-01 00:00   assets/vmu_shaders/xbr-lv2.vs
+     8993  1980-01-01 00:00   assets/vmu_shaders/xbr-lv3.fs
+     2178  1980-01-01 00:00   assets/vmu_shaders/xbr-lv3.vs
+    65456  2026-12-26 00:36   classes.dex
+  1868768  2026-12-26 00:36   lib/arm64-v8a/libxvmu.so
+     2189  2026-12-26 00:36   META-INF/PEPPERMI.SF
+     1203  2026-12-26 00:36   META-INF/PEPPERMI.RSA
+     2062  2026-12-26 00:36   META-INF/MANIFEST.MF
+---------                     -------
+  2147412                     23 files
+-rw-rw---- 1 root root 833230 Dec 26 00:36 /home/hatch/workspace/your_files/XVMU.apk
+0a909d575e55cb615fcc06bacf502c1f1c863a3b1c9d55ac42fedca62676812c  /home/hatch/workspace/your_files/XVMU.apk
+=== XVMU BUILD DONE ===

@@ -9,7 +9,7 @@ XVMU is the second VMU for XD's Wi-Fi VMU link: run XVMU on a phone and XD on th
 
 ## Version
 
-- This source snapshot is internal build **versionCode 2 / versionName "1.1"**.
+- This source snapshot is internal build **versionCode 3 / versionName "1.2"**.
 - The public release is **1.0** — Xue posts releases himself on this repo's Releases page with the matching APK.
 - The in-app update checker watches this repo's latest release.
 

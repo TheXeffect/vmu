@@ -7,12 +7,15 @@ import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.opengl.GLSurfaceView;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.widget.Button;
 import android.widget.GridLayout;
 import android.widget.LinearLayout;
@@ -33,7 +36,7 @@ import java.io.OutputStream;
  * the Save button as a pill (its v1 color, only the shape
  * changed); the D-pad and A/B sit at the very BOTTOM of the
  * screen where the thumbs rest. D-pad buttons are white, A is
- * red, B is yellow (the Dreamcast palette XD's panels use).
+ * red, B is blue (v3 — Xue asked for blue over v2's yellow).
  *
  * The screen itself is XD's VMU screen pipeline (see
  * VmuGlRenderer / FxPipeline / FxSettings): GL scaling filters,
@@ -83,6 +86,7 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         FxSettings.load(this);
         buildUi();
+        enterImmersive();
 
         SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         imagePath = prefs.getString(KEY_IMAGE_PATH, null);
@@ -93,6 +97,36 @@ public class MainActivity extends Activity {
         }
         ui.post(lcdLoop);
         UpdateChecker.checkForUpdate(this);
+    }
+
+    /** v3: true full screen — hide the status/notification bar
+     * and the bottom navigation bar so the screen is just the
+     * VMU. Standard immersive behavior: an edge swipe brings the
+     * bars back temporarily. */
+    private void enterImmersive() {
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController c = getWindow().getInsetsController();
+            if (c != null) {
+                c.setSystemBarsBehavior(
+                        WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                c.hide(WindowInsets.Type.systemBars());
+            }
+        } else {
+            getWindow().getDecorView().setSystemUiVisibility(
+                    View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                            | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                            | View.SYSTEM_UI_FLAG_FULLSCREEN
+                            | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                            | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                            | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+        }
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus)
+            enterImmersive();
     }
 
     @Override
@@ -138,8 +172,23 @@ public class MainActivity extends Activity {
         Button b = makeButton(text);
         b.setTextSize(13);
         b.setMinWidth(0);
+        b.setMinHeight(0);
+        b.setSingleLine(true);
         b.setPadding(dp(4), 0, dp(4), 0);
         return b;
+    }
+
+    /** v3: ONE size spec for all four top-row buttons — equal
+     * weight width and one fixed height — so Load VMU / Save /
+     * VMU Link / VMU Screen all render exactly the same size
+     * (in v2 the VMU Screen button came out smaller). The only
+     * difference between slots is the gap after the button. */
+    private LinearLayout.LayoutParams topButtonLp(boolean last) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                0, dp(52), 1);
+        if (!last)
+            lp.rightMargin = dp(6);
+        return lp;
     }
 
     /** Sleep keeps its v1 colors (slate, white text) — v2 changes
@@ -212,14 +261,10 @@ public class MainActivity extends Activity {
         Button screenButton = makeTopButton("VMU Screen");
         screenButton.setOnClickListener(v ->
                 startActivity(new Intent(this, ScreenSettingsActivity.class)));
-        LinearLayout.LayoutParams quarter = new LinearLayout.LayoutParams(
-                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
-        quarter.rightMargin = dp(6);
-        topRow.addView(loadButton, quarter);
-        topRow.addView(saveButton, quarter);
-        topRow.addView(linkButton, quarter);
-        topRow.addView(screenButton, new LinearLayout.LayoutParams(
-                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        topRow.addView(loadButton, topButtonLp(false));
+        topRow.addView(saveButton, topButtonLp(false));
+        topRow.addView(linkButton, topButtonLp(false));
+        topRow.addView(screenButton, topButtonLp(true));
 
         // …with Sleep centered directly underneath, as a pill.
         LinearLayout sleepRow = new LinearLayout(this);
@@ -236,6 +281,8 @@ public class MainActivity extends Activity {
         statusLabel = new TextView(this);
         statusLabel.setTextColor(Color.WHITE);
         statusLabel.setTextSize(14);
+        // v3: centered — v2's "Playing: ..." text hugged the left.
+        statusLabel.setGravity(Gravity.CENTER_HORIZONTAL);
         LinearLayout.LayoutParams stLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         stLp.topMargin = dp(10);
@@ -248,11 +295,15 @@ public class MainActivity extends Activity {
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
 
         // Controls at the bottom: D-pad left (white), A/B right
-        // (A red, B yellow).
+        // (A red, B blue). v3: the whole cluster sits a little
+        // higher — a small bottom margin nudges it up off the
+        // very bottom edge (Xue: up a little bit, not a big move).
         LinearLayout controls = new LinearLayout(this);
         controls.setOrientation(LinearLayout.HORIZONTAL);
-        root.addView(controls, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        cLp.bottomMargin = dp(20);
+        root.addView(controls, cLp);
 
         GridLayout pad = new GridLayout(this);
         pad.setColumnCount(3);
@@ -277,8 +328,8 @@ public class MainActivity extends Activity {
         btnA.setTextSize(20);
         bindGameButton(btnA, 16);
         Button btnB = makeButton("B");
-        btnB.setBackgroundColor(0xFFFFC90E); // Dreamcast yellow (XD's DC_YELLOW)
-        btnB.setTextColor(0xFF222222);
+        btnB.setBackgroundColor(0xFF2196F3); // v3: blue (Xue) — v2 was yellow
+        btnB.setTextColor(Color.WHITE);
         btnB.setTextSize(20);
         bindGameButton(btnB, 32);
         LinearLayout.LayoutParams abLp = new LinearLayout.LayoutParams(dp(84), dp(64));
