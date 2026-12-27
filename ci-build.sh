@@ -10,13 +10,21 @@
 #   KS_PASS, KEY_PASS   its passwords
 #
 # If the keystore env is absent the script still builds and
-# packages an UNSIGNED apk (XVMU-1.7-unsigned.apk) so the
+# packages an UNSIGNED apk (XVMU-1.19-unsigned.apk) so the
 # compile is proven; with the keystore it produces the signed
-# XVMU-1.7.apk and verifies it (badging + certs), failing the
-# job if verification does not match com.xue.xvmu vc8/"1.7"
+# XVMU-1.19.apk and verifies it (badging + certs), failing the
+# job if verification does not match com.xue.xvmu vc20/"1.19"
 # signed by the peppermini cert.
 set -eu
 cd "$(dirname "$0")"
+
+# The launcher icon PNGs are binary, so they live in the repo as
+# base64 text (<name>.png.b64) — the connector that syncs this repo
+# can only push text. Decode them back into place before building.
+for b64 in $(find app/src/main/res -name "*.png.b64"); do
+  base64 -d "$b64" > "${b64%.b64}"
+  echo "decoded ${b64%.b64}"
+done
 
 SDK="${ANDROID_HOME:?ANDROID_HOME is not set}"
 if [ -d "$SDK/build-tools/37.0.0" ]; then
@@ -58,7 +66,7 @@ echo "=== aapt2 compile + link ==="
   --manifest app/src/main/AndroidManifest.xml build/res.zip \
   -A app/src/main/assets \
   --min-sdk-version 28 --target-sdk-version 36 \
-  --version-code 8 --version-name 1.7
+  --version-code 20 --version-name 1.19
 
 echo "=== javac ==="
 javac -encoding UTF-8 --release 8 -cp "$AJAR" -d build/classes \
@@ -81,22 +89,22 @@ if [ -n "${PEPPERMINI_KEYSTORE:-}" ] && [ -n "${KS_PASS:-}" ] && [ -n "${KEY_PAS
   echo "=== sign (peppermini) ==="
   "$BT/apksigner" sign --ks "$PEPPERMINI_KEYSTORE" \
     --ks-pass pass:"$KS_PASS" --key-pass pass:"$KEY_PASS" \
-    --out dist/XVMU-1.7.apk build/out/xvmu-aligned.apk
+    --out dist/XVMU-1.19.apk build/out/xvmu-aligned.apk
 
   echo "=== verify ==="
-  "$BT/apksigner" verify --print-certs dist/XVMU-1.7.apk | tee build/verify-certs.txt
-  "$BT/aapt2" dump badging dist/XVMU-1.7.apk | head -6 | tee build/verify-badging.txt
-  grep -q "package: name='com.xue.xvmu' versionCode='8' versionName='1.7'" \
+  "$BT/apksigner" verify --print-certs dist/XVMU-1.19.apk | tee build/verify-certs.txt
+  "$BT/aapt2" dump badging dist/XVMU-1.19.apk | head -6 | tee build/verify-badging.txt
+  grep -q "package: name='com.xue.xvmu' versionCode='20' versionName='1.19'" \
     build/verify-badging.txt
   grep -qi "68f5c96e8dde4b49f00017dc4ad46d4a7841d251da1963e594a1d7255fd64e76" \
     build/verify-certs.txt
-  unzip -l dist/XVMU-1.7.apk
-  ls -la dist/XVMU-1.7.apk
-  sha256sum dist/XVMU-1.7.apk
+  unzip -l dist/XVMU-1.19.apk
+  ls -la dist/XVMU-1.19.apk
+  sha256sum dist/XVMU-1.19.apk
   echo "=== XVMU CI BUILD DONE (signed) ==="
 else
   echo "WARNING: keystore secrets not set — shipping the UNSIGNED apk as the artifact."
-  cp build/out/xvmu-aligned.apk dist/XVMU-1.7-unsigned.apk
-  "$BT/aapt2" dump badging dist/XVMU-1.7-unsigned.apk | head -6
+  cp build/out/xvmu-aligned.apk dist/XVMU-1.19-unsigned.apk
+  "$BT/aapt2" dump badging dist/XVMU-1.19-unsigned.apk | head -6
   echo "=== XVMU CI BUILD DONE (unsigned — set the PEPPERMINI secrets and re-run) ==="
 fi
