@@ -97,7 +97,7 @@ public class MainActivity extends Activity {
         if (imagePath != null && new File(imagePath).exists()) {
             startSession();
         } else {
-            statusLabel.setText("No VMU loaded — tap Load VMU and pick your VMU image file.");
+            statusLabel.setText("No VMU loaded — tap Load and pick your VMU image file.");
         }
         ui.post(lcdLoop);
         UpdateChecker.checkForUpdate(this);
@@ -166,7 +166,7 @@ public class MainActivity extends Activity {
         Button b = new Button(this);
         b.setText(text);
         b.setTextColor(Color.WHITE);
-        b.setBackgroundColor(0xFF263238);
+        b.setBackground(shell(0xff657689,0xff354454,0xff283645,16));
         return b;
     }
 
@@ -226,14 +226,42 @@ public class MainActivity extends Activity {
         return false;
     };
 
+    private GradientDrawable shell(int light, int dark, int edge, int radius) {
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{light, dark});
+        g.setCornerRadius(dp(radius));
+        g.setStroke(dp(1), edge);
+        return g;
+    }
+
+    private void key(Button b, boolean round) {
+        android.graphics.drawable.StateListDrawable states = new android.graphics.drawable.StateListDrawable();
+        int radius = round ? 40 : 9;
+        states.addState(new int[]{android.R.attr.state_pressed},
+                shell(0xff647384,0xffa0adba,0xff495561,radius));
+        states.addState(new int[0],shell(0xffffffff,0xffc1cbd4,0xff8894a1,radius));
+        b.setBackground(states);
+        b.setElevation(dp(3));
+        b.setPadding(0,0,0,0);
+    }
+
+    private int padSize;
     private void buildUi() {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.BLACK);
+        root.setBackground(shell(0xfffcfcfa,0xffc7d1da,0xffa4acb8,34));
+        int w = Math.min(dp(430), getResources().getDisplayMetrics().widthPixels - dp(16));
+        int h = getResources().getDisplayMetrics().heightPixels - dp(16);
+        padSize = Math.max(dp(34),Math.min(dp(56), (w-dp(110))/4));
         root.setPadding(dp(12), dp(12), dp(12), dp(12));
 
         gameLabel = new TextView(this);
-        gameLabel.setTextColor(0xFF9E9E9E);
+        gameLabel.setTextColor(0xff36455c);
+        gameLabel.setGravity(Gravity.CENTER);
+        gameLabel.setLetterSpacing(.12f);
+        gameLabel.setSingleLine(true);
+        gameLabel.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        gameLabel.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         gameLabel.setTextSize(13);
         gameLabel.setText("XVMU");
         root.addView(gameLabel);
@@ -248,11 +276,16 @@ public class MainActivity extends Activity {
         glView.setEGLContextClientVersion(2);
         glView.setRenderer(glRenderer);
         glView.setRenderMode(GLSurfaceView.RENDERMODE_WHEN_DIRTY);
-        int displayW = getResources().getDisplayMetrics().widthPixels - dp(24);
+        int displayW = Math.min(w-dp(48),Math.max(dp(152),(h-dp(282)-3*padSize)*4/3));
         LinearLayout.LayoutParams glLp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, displayW * 3 / 4);
+                displayW+dp(24), displayW * 3 / 4+dp(24));
         glLp.topMargin = dp(8);
-        root.addView(glView, glLp);
+        glLp.gravity = Gravity.CENTER_HORIZONTAL;
+        android.widget.FrameLayout bezel = new android.widget.FrameLayout(this);
+        bezel.setBackground(shell(0xff253447,0xff526071,0xff16202c,16));
+        bezel.setPadding(dp(12),dp(12),dp(12),dp(12));
+        bezel.addView(glView);
+        root.addView(bezel,glLp);
 
         // Top group, directly under the screen: Load VMU / Save /
         // VMU Link / VMU Screen in one row…
@@ -263,7 +296,7 @@ public class MainActivity extends Activity {
         tLp.topMargin = dp(10);
         root.addView(topRow, tLp);
 
-        Button loadButton = makeTopButton("Load VMU");
+        Button loadButton = makeTopButton("Load");
         loadButton.setOnClickListener(v -> {
             Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
             pick.addCategory(Intent.CATEGORY_OPENABLE);
@@ -277,10 +310,10 @@ public class MainActivity extends Activity {
             else
                 toast("Nothing to save — load a VMU first");
         });
-        Button linkButton = makeTopButton("VMU Link");
+        Button linkButton = makeTopButton("Link");
         linkButton.setOnClickListener(v ->
                 startActivity(new Intent(this, LinkActivity.class)));
-        Button screenButton = makeTopButton("VMU Screen");
+        Button screenButton = makeTopButton("Screen");
         screenButton.setOnClickListener(v ->
                 startActivity(new Intent(this, ScreenSettingsActivity.class)));
         loadButton.setOnTouchListener(tickOnDown);
@@ -305,7 +338,7 @@ public class MainActivity extends Activity {
         sleepRow.addView(btnSleep, new LinearLayout.LayoutParams(dp(150), dp(48)));
 
         statusLabel = new TextView(this);
-        statusLabel.setTextColor(Color.WHITE);
+        statusLabel.setTextColor(0xff33485c);
         statusLabel.setTextSize(14);
         // v3: centered — v2's "Playing: ..." text hugged the left.
         statusLabel.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -328,7 +361,7 @@ public class MainActivity extends Activity {
         controls.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        cLp.bottomMargin = dp(20);
+        cLp.bottomMargin = dp(10);
         root.addView(controls, cLp);
 
         GridLayout pad = new GridLayout(this);
@@ -344,29 +377,34 @@ public class MainActivity extends Activity {
         addPadButton(pad, "▼", 2, 1, 2);   // Down
         addPadButton(pad, "", 2, 2, 0);
         controls.addView(pad, new LinearLayout.LayoutParams(
-                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+                3*(padSize+dp(4)), LinearLayout.LayoutParams.WRAP_CONTENT));
 
         LinearLayout ab = new LinearLayout(this);
         ab.setOrientation(LinearLayout.VERTICAL);
         ab.setGravity(Gravity.CENTER_HORIZONTAL);
         Button btnA = makeButton("A");
-        btnA.setBackgroundColor(Color.WHITE); // v4: white, matching the D-pad
+        key(btnA,true);
         btnA.setTextColor(0xFF222222);
         btnA.setTextSize(20);
         bindGameButton(btnA, 16);
         Button btnB = makeButton("B");
-        btnB.setBackgroundColor(Color.WHITE); // v4: white too (was blue in v3)
+        key(btnB,true);
         btnB.setTextColor(0xFF222222);
         btnB.setTextSize(20);
         bindGameButton(btnB, 32);
-        LinearLayout.LayoutParams abLp = new LinearLayout.LayoutParams(dp(84), dp(64));
+        LinearLayout.LayoutParams abLp = new LinearLayout.LayoutParams(padSize+dp(8), padSize+dp(8));
         abLp.bottomMargin = dp(8);
         ab.addView(btnA, abLp);
-        ab.addView(btnB, new LinearLayout.LayoutParams(dp(84), dp(64)));
+        ab.addView(btnB, new LinearLayout.LayoutParams(padSize+dp(8), padSize+dp(8)));
         controls.addView(ab, new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
 
-        setContentView(root);
+        android.widget.ScrollView page = new android.widget.ScrollView(this);
+        page.setBackgroundColor(0xff151e2a);
+        page.setPadding(dp(8),dp(8),dp(8),dp(8));
+        page.setFillViewport(true);
+        page.addView(root,new android.widget.FrameLayout.LayoutParams(w,-2,Gravity.CENTER_HORIZONTAL));
+        setContentView(page);
     }
 
     private void addPadButton(GridLayout pad, String label, int row, int col, int bit) {
@@ -374,16 +412,16 @@ public class MainActivity extends Activity {
         b.setText(label);
         b.setTextSize(18);
         b.setTextColor(0xFF222222);
-        b.setBackgroundColor(Color.WHITE); // D-pad is white in v2
+        key(b,false);
         GridLayout.LayoutParams lp = new GridLayout.LayoutParams(
                 GridLayout.spec(row), GridLayout.spec(col));
-        lp.width = dp(60);
-        lp.height = dp(60);
+        lp.width = padSize;
+        lp.height = padSize;
         lp.setMargins(dp(2), dp(2), dp(2), dp(2));
         if (bit != 0) {
             bindGameButton(b, bit);
         } else {
-            b.setVisibility(View.INVISIBLE);
+            if (row == 1 && col == 1) b.setEnabled(false); else b.setVisibility(View.INVISIBLE);
         }
         pad.addView(b, lp);
     }
@@ -394,6 +432,7 @@ public class MainActivity extends Activity {
             switch (ev.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
                     tick();
+                    v.getParent().requestDisallowInterceptTouchEvent(true);
                     buttonMask |= bit;
                     NativeVmu.setButtons(buttonMask);
                     v.setPressed(true);

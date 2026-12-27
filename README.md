@@ -9,7 +9,8 @@ XVMU is the second VMU for XD's Wi-Fi VMU link: run XVMU on a phone and XD on th
 
 ## Version
 
-- This source snapshot is internal build **versionCode 4 / versionName "1.3"**.
+- This source snapshot is internal build **versionCode 5 / versionName "1.4"**.
+- v5 changes (the VMU theme build): the whole app becomes a real VMU — grey-white rounded body, LCD window at the top, D-pad + A/B in the real VMU positions, and all menu buttons (Load VMU, Save, VMU Link, VMU Screen, plus the Pause pill) in theme. Also fixed: the manual-IP field in the VMU Link screen no longer eats the dots while typing an address (it used phone-number input). See `THEME.md` for the theme build/test notes.
 - v4 changes: the Sleep pill is relabeled **Pause**, the A and B buttons are white like the D-pad (v3 had A red, B blue), and every button gives a short vibration tick on press (adds the `VIBRATE` permission).
 - The public release is **1.0** — Xue posts releases himself on this repo's Releases page with the matching APK.
 - The in-app update checker watches this repo's latest release.

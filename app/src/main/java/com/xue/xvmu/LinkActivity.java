@@ -167,7 +167,8 @@ public class LinkActivity extends Activity {
         ipField.setHint("Host IP, e.g. 192.168.1.20");
         ipField.setTextColor(Color.WHITE);
         ipField.setHintTextColor(0xFF757575);
-        ipField.setInputType(InputType.TYPE_CLASS_PHONE);
+        ipField.setKeyListener(android.text.method.DigitsKeyListener.getInstance("0123456789."));
+        ipField.setRawInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         ipField.setSingleLine(true);
         ipRow.addView(ipField, new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));

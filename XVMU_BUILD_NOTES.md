@@ -303,3 +303,28 @@ WindowInsetsController/systemBars references present in
 MainActivity. NOT device-verified: the immersive behavior, the
 raised cluster's feel, and the equal sizing on Xue's phone —
 that's his install test.
+
+## v5 / versionName "1.4" — the VMU theme build (2026-12-26)
+
+Built by Codex from the v4 source snapshot; signed by Pepper with the
+same release key and device-tested by Xue on his phone before this
+source push.
+
+- THEME: the whole app is now a real VMU unit — grey-white rounded
+  body, LCD window at the top, D-pad + A/B buttons in the real VMU
+  positions. All menu buttons are in theme: Load VMU, Save, VMU Link,
+  VMU Screen, plus the Pause pill. Theme colors approved by Xue:
+  off-white cream, translucent clear smoke-grey, solid black,
+  translucent blue. See THEME.md.
+- FIX (LinkActivity): the manual-IP field used phone-number input,
+  which ate the dots while typing an address; fixed so a full dotted
+  IP (e.g. 192.168.1.20) types and pastes correctly.
+- versionCode 5 / versionName "1.4" (build.sh). AndroidManifest is
+  unchanged from v4. Update checker untouched (TheXeffect/vmu).
+- unsigned.sh is Codex's unsigned build script (builds
+  build/out/xvmu-aligned.apk; signing happens separately with the
+  original key). UpdateTest.java is a desktop harness for the update
+  checker's dotted-version comparison.
+- Device test (Xue, 2026-12-26): installed over v4 and the theme
+  approved in use ("I like the white color"). Link behavior unchanged
+  from v4 — only the UI and the IP field were touched.

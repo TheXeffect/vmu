@@ -56,7 +56,7 @@ echo "=== aapt2 compile + link ==="
   --manifest app/src/main/AndroidManifest.xml build/res.zip \
   -A app/src/main/assets \
   --min-sdk-version 28 --target-sdk-version 36 \
-  --version-code 4 --version-name 1.3 || { echo "AAPT2 LINK FAIL"; exit 1; }
+  --version-code 5 --version-name 1.4 || { echo "AAPT2 LINK FAIL"; exit 1; }
 
 echo "=== javac ==="
 javac -encoding UTF-8 --release 8 -cp "$AJAR" -d build/classes \
