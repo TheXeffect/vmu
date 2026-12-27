@@ -328,3 +328,65 @@ source push.
 - Device test (Xue, 2026-12-26): installed over v4 and the theme
   approved in use ("I like the white color"). Link behavior unchanged
   from v4 — only the UI and the IP field were touched.
+
+---
+
+## vc8 / "1.7" (2026-12-27) — VMU-body UI + widget + GitHub Actions build
+
+- Frozen design (Xue, 2026-12-27): the app is drawn as a VMU —
+  12 colorways (01 Clear, 02 Smoky Purple, 03 Smoke Grey,
+  04 Smoke Black, 05 Green Clear translucent with fixed-seed
+  hardware art showing through — PCB/traces/chips/ribbon/
+  battery pack, NO screws; 06–11 solids with darker-shade
+  buttons and D-pad; 12 White RGB with per-button colors).
+  Retroid-style D-pad (solid on every shell, drawn — dish +
+  plus, triangle arrows, pressed-arm shading), diagonal A/B
+  cluster (B upper-right, A lower-left), green activity LED
+  at the top-center tip flickering on a random 90–2600 ms
+  loop, battery pills GREEN/YELLOW/RED top-to-bottom on the
+  right rim beside the screen (one lit, steady; ≥60 green,
+  40–59 yellow, <40 red). Screen, bezel and GL pipeline
+  untouched. House theme: pure black page and panels.
+- VMU Screen / VMU Link are slide-out panels inside
+  MainActivity (LinkActivity / ScreenSettingsActivity
+  deleted): Premium-style rows (dark card, circle icon, bold
+  title + description, control as a filled black pill with a
+  light outline) on pure black. Screen slides from the right
+  full-width under the display; Link slides up from the
+  bottom to just under the screen (IP field + Join sit high
+  in the panel for keyboard clearance). The screen is never
+  covered. Back closes a panel first. NSD host/join code
+  ported unchanged (service type _xdvmulink._tcp, port
+  52100, multicast lock, 500 ms status poll while open).
+- NEW home-screen widget (XvmuWidgetProvider + VmuArt.
+  renderWidget): the identical body at 9:15 aspect, same
+  colorway (shared "body_color" pref), game name from the
+  "game_name" pref (set by MainActivity.startSession),
+  battery from BatteryManager, LCD frame from
+  filesDir/widget_frame.png (MainActivity saves the FX
+  pipeline output every ~150 changed frames + onPause).
+  updatePeriodMillis 1800000. Tap opens the app.
+- New code: VmuArt.java (hardware art, ShellDrawable, D-pad,
+  LED, battery strip, widget renderer), BodyViews.java
+  (DpadView/LedView/BatteryStripView). BodyColors rewritten
+  to the 12 approved colorways (same prefs file/key).
+- Launcher icon foreground is now a vector
+  (res/drawable/ic_launcher_foreground.xml) — the repo never
+  had the launcher PNGs, so a clean CI checkout could not
+  link before; minSdk 28 uses the adaptive icon only.
+- Build moved to GitHub Actions: .github/workflows/
+  build.yml + ci-build.sh (same manual pipeline as build.sh;
+  JDK 17, build-tools 37.0.0/36.0.0, platform android-36,
+  NDK 29.0.14206865, CMake 3.22.1). Signing keystore comes
+  from repo secrets (PEPPERMINI_KEYSTORE_B64 /
+  PEPPERMINI_KS_PASS / PEPPERMINI_KEY_PASS); without them
+  the job builds an unsigned apk so compile breaks are never
+  masked. ci-build.sh verifies badging (com.xue.xvmu vc8 /
+  "1.7") and the peppermini cert SHA-256 when signed.
+  Artifact: XVMU-1.7-apk (contains XVMU-1.7.apk). Releases
+  are still published by Xue by hand.
+- Local verification (light pipeline, existing .so reused —
+  full native build skipped for RAM): aapt2 + javac + d8 +
+  package + sign + verify all pass; badging com.xue.xvmu
+  vc8/"1.7", peppermini cert 68f5c96e…, widget receiver in
+  the manifest, widget layout/info in the APK.
