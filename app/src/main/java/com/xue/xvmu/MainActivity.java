@@ -1,11 +1,18 @@
 package com.xue.xvmu;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
+import android.net.nsd.NsdManager;
+import android.net.nsd.NsdServiceInfo;
+import android.net.wifi.WifiManager;
 import android.opengl.GLSurfaceView;
 import android.os.Build;
 import android.os.Bundle;
@@ -13,14 +20,20 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
+import android.text.InputType;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.Button;
+import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.GridLayout;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -28,27 +41,35 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Random;
 
 /**
  * XVMU — a standalone VMU in an app.
  *
- * v2 layout (Xue's spec, 2026-12-25): the VMU screen display sits
- * at the top; directly under it, the action group — Load VMU,
- * Save, VMU Link, VMU Screen — with the Pause pill centered
- * underneath the Save button (v4: relabeled from "Sleep" — it
- * drives the VMU sleep bit, which pauses the VMU; its v1 color,
- * only the shape changed in v2); the D-pad and A/B sit at the
- * very BOTTOM of the screen where the thumbs rest. D-pad
- * buttons are white; A and B are white too as of v4 (Xue: the
- * v2/v3 colors — A red, B yellow then blue — looked weird).
- *
- * The screen itself is XD's VMU screen pipeline (see
- * VmuGlRenderer / FxPipeline / FxSettings): GL scaling filters,
- * shader patterns, scale modes, color correction and LCD
- * ghosting, tuned in the dedicated VMU Screen menu. VMU Link
- * likewise opens its own dedicated menu (LinkActivity) — no
- * bottom pull-up panels anywhere (Xue: they get cut off on the
- * phone).
+ * vc8 (1.7) — the frozen design build (Xue, 2026-12-27):
+ *  - The whole page is true-black OLED; on it sits the VMU body
+ *    in the picked colorway (BodyColors — twelve, all recolors
+ *    of the clear master, drawn by VmuArt). Translucent shells
+ *    show the fake hardware inside; the Retroid D-pad (four
+ *    raised arms, X groove, triangle arrows) is solid on every
+ *    shell; A/B are round; no screws anywhere.
+ *  - A green activity LED at the body's top-center tip flickers
+ *    at RANDOM intervals. A battery strip of three pills
+ *    (GREEN / YELLOW / RED) rides the right rim beside the
+ *    screen; exactly one is lit, steady, from the phone's real
+ *    battery level.
+ *  - The VMU screen itself is untouched (XD's GL pipeline).
+ *  - Screen and Link are SLIDE-OUT menus now, not separate
+ *    screens: Screen slides in from the side, Link slides up
+ *    from below — both stop under the VMU screen, which is
+ *    never covered. Menu rows use the Premium-style design
+ *    (dark rounded row cards, circle icon, bold title + plain
+ *    description, control as a filled pill on the right) with a
+ *    BLACK accent on the all-black OLED theme.
+ *  - The same body ships as a home-screen widget
+ *    (XvmuWidgetProvider); the color pick applies to both.
  *
  * The VMU itself is libevmu (XD's vendored core); the link is
  * XD's vmu_link transport, so this app and XD speak the same
@@ -66,14 +87,57 @@ public class MainActivity extends Activity {
     private boolean haveFrame = false;
     private int buttonMask = 0;
     private int seenFxGeneration = -1;
+    private int frameSaveTick = 0;
 
     private GLSurfaceView glView;
     private VmuGlRenderer glRenderer;
+    private LinearLayout bodyRoot;
+    private FrameLayout bodyFrame;
+    private FrameLayout bezel;
     private final FxPipeline fxPipeline = new FxPipeline();
     private TextView statusLabel;
     private TextView gameLabel;
 
+    private LedView ledView;
+    private BatteryStripView batteryStrip;
+    private DpadView dpadView;
+    private Button[] topButtons;
+    private Button pauseButton;
+    private Button btnA, btnB;
+
+    // Slide-out panels
+    private FrameLayout panelLayer;
+    private LinearLayout screenPanel;
+    private LinearLayout linkPanel;
+    private boolean screenOpen = false;
+    private boolean linkOpen = false;
+
+    // Screen panel controls
+    private Button scaleButton, patternButton, ccButton, ghostButton, filterButton;
+    private SeekBar strengthSeek, ghostSeek;
+    private TextView strengthValue, ghostValue, bodyColorValue;
+    private View[] swatches;
+
+    // Link panel controls + NSD state (ported from the old
+    // LinkActivity; behavior unchanged)
+    private static final String NSD_SERVICE_TYPE = "_xdvmulink._tcp";
+    private static final String NSD_SERVICE_NAME = "XD VMU Link";
+    private static final int LINK_PORT = 52100;
+    private TextView linkStatusLabel;
+    private LinearLayout hostListBox;
+    private EditText ipField;
+    private Button hostButton, unplugButton;
+    private NsdManager nsd;
+    private WifiManager.MulticastLock multicastLock;
+    private boolean discovering = false;
+    private boolean registered = false;
+    private NsdManager.RegistrationListener registrationListener;
+    private NsdManager.DiscoveryListener discoveryListener;
+    private final Map<String, String> foundHosts = new LinkedHashMap<>();
+    private boolean resolving = false;
+
     private String imagePath;
+    private final Random rnd = new Random();
 
     private final Runnable lcdLoop = new Runnable() {
         @Override
@@ -83,12 +147,42 @@ public class MainActivity extends Activity {
         }
     };
 
+    /** The activity LED flicker: irregular on/off at random
+     * intervals (90 ms – 2.6 s), like a real activity light. */
+    private final Runnable ledLoop = new Runnable() {
+        @Override
+        public void run() {
+            if (ledView != null)
+                ledView.setOn(rnd.nextInt(100) < 78);
+            ui.postDelayed(this, 90 + rnd.nextInt(2500));
+        }
+    };
+
+    private final Runnable batteryLoop = new Runnable() {
+        @Override
+        public void run() {
+            refreshBattery();
+            ui.postDelayed(this, 30000);
+        }
+    };
+
+    private final Runnable linkPoll = new Runnable() {
+        @Override
+        public void run() {
+            if (linkOpen) {
+                refreshLinkStatus();
+                ui.postDelayed(this, 500);
+            }
+        }
+    };
+
     private static final int REQ_IMPORT = 1001;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         FxSettings.load(this);
+        nsd = (NsdManager) getSystemService(Context.NSD_SERVICE);
         buildUi();
         enterImmersive();
 
@@ -103,10 +197,8 @@ public class MainActivity extends Activity {
         UpdateChecker.checkForUpdate(this);
     }
 
-    /** v3: true full screen — hide the status/notification bar
-     * and the bottom navigation bar so the screen is just the
-     * VMU. Standard immersive behavior: an edge swipe brings the
-     * bars back temporarily. */
+    /** True full screen — hide the status/notification bar and
+     * the bottom navigation bar so the screen is just the VMU. */
     private void enterImmersive() {
         if (Build.VERSION.SDK_INT >= 30) {
             WindowInsetsController c = getWindow().getInsetsController();
@@ -136,6 +228,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        applyBodyColor();
+        refreshBattery();
+        ui.post(ledLoop);
+        ui.post(batteryLoop);
         if (glView != null)
             glView.onResume();
     }
@@ -143,16 +239,37 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        ui.removeCallbacks(ledLoop);
+        ui.removeCallbacks(batteryLoop);
+        if (linkOpen)
+            closeLinkPanel();
         if (glView != null)
             glView.onPause();
         if (NativeVmu.isActive())
             NativeVmu.saveNow();
+        saveWidgetFrame(true);
     }
 
     @Override
     protected void onDestroy() {
+        stopDiscoveryQuietly();
+        unregisterServiceQuietly();
+        releaseMulticastLock();
         NativeVmu.stop();
         super.onDestroy();
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (screenOpen) {
+            closeScreenPanel();
+            return;
+        }
+        if (linkOpen) {
+            closeLinkPanel();
+            return;
+        }
+        super.onBackPressed();
     }
 
     // ------------------------------------------------------------------
@@ -162,70 +279,6 @@ public class MainActivity extends Activity {
         return (int) (v * getResources().getDisplayMetrics().density + 0.5f);
     }
 
-    private Button makeButton(String text) {
-        Button b = new Button(this);
-        b.setText(text);
-        b.setTextColor(Color.WHITE);
-        b.setBackground(shell(0xff657689,0xff354454,0xff283645,16));
-        return b;
-    }
-
-    /** A top-group button: same slate as v1, sized to share a
-     * four-across row. */
-    private Button makeTopButton(String text) {
-        Button b = makeButton(text);
-        b.setTextSize(13);
-        b.setMinWidth(0);
-        b.setMinHeight(0);
-        b.setSingleLine(true);
-        b.setPadding(dp(4), 0, dp(4), 0);
-        return b;
-    }
-
-    /** v3: ONE size spec for all four top-row buttons — equal
-     * weight width and one fixed height — so Load VMU / Save /
-     * VMU Link / VMU Screen all render exactly the same size
-     * (in v2 the VMU Screen button came out smaller). The only
-     * difference between slots is the gap after the button. */
-    private LinearLayout.LayoutParams topButtonLp(boolean last) {
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                0, dp(52), 1);
-        if (!last)
-            lp.rightMargin = dp(6);
-        return lp;
-    }
-
-    /** The Pause pill keeps its v1 colors (slate, white text) —
-     * v2 changed only its shape, to a pill. */
-    private Button makePillButton(String text) {
-        Button b = new Button(this);
-        b.setText(text);
-        b.setTextColor(Color.WHITE);
-        GradientDrawable d = new GradientDrawable();
-        d.setColor(0xFF263238);
-        d.setCornerRadius(dp(24));
-        b.setBackground(d);
-        return b;
-    }
-
-    /** v4: one short, light vibration tick per button press, so
-     * every button in the app feels the same. Fired on
-     * press-down, never on release. */
-    private void tick() {
-        Vibrator vib = (Vibrator) getSystemService(VIBRATOR_SERVICE);
-        if (vib != null)
-            vib.vibrate(VibrationEffect.createOneShot(
-                    25, VibrationEffect.DEFAULT_AMPLITUDE));
-    }
-
-    /** v4: the top-row buttons are click-driven; this listener
-     * only adds the press-down tick and lets the click through. */
-    private final View.OnTouchListener tickOnDown = (v, ev) -> {
-        if (ev.getActionMasked() == MotionEvent.ACTION_DOWN)
-            tick();
-        return false;
-    };
-
     private GradientDrawable shell(int light, int dark, int edge, int radius) {
         GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 new int[]{light, dark});
@@ -234,61 +287,86 @@ public class MainActivity extends Activity {
         return g;
     }
 
-    private void key(Button b, boolean round) {
-        android.graphics.drawable.StateListDrawable states = new android.graphics.drawable.StateListDrawable();
-        int radius = round ? 40 : 9;
-        states.addState(new int[]{android.R.attr.state_pressed},
-                shell(0xff647384,0xffa0adba,0xff495561,radius));
-        states.addState(new int[0],shell(0xffffffff,0xffc1cbd4,0xff8894a1,radius));
-        b.setBackground(states);
-        b.setElevation(dp(3));
-        b.setPadding(0,0,0,0);
+    private int darken(int color) {
+        float f = 0.72f;
+        return Color.rgb((int) (Color.red(color) * f),
+                (int) (Color.green(color) * f), (int) (Color.blue(color) * f))
+                | (color & 0xff000000);
     }
 
-    private int padSize;
+    /** One short, light vibration tick per button press. */
+    private void tick() {
+        Vibrator vib = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+        if (vib != null)
+            vib.vibrate(VibrationEffect.createOneShot(
+                    25, VibrationEffect.DEFAULT_AMPLITUDE));
+    }
+
+    private final View.OnTouchListener tickOnDown = (v, ev) -> {
+        if (ev.getActionMasked() == MotionEvent.ACTION_DOWN)
+            tick();
+        return false;
+    };
+
     private void buildUi() {
+        FrameLayout page = new FrameLayout(this);
+        page.setBackgroundColor(Color.BLACK);
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.setBackgroundColor(Color.BLACK);
+        scroll.setFillViewport(true);
+        page.addView(scroll, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT));
+
+        bodyFrame = new FrameLayout(this);
+        scroll.addView(bodyFrame, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT));
+
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackground(shell(0xfffcfcfa,0xffc7d1da,0xffa4acb8,34));
+        bodyRoot = root;
         int w = Math.min(dp(430), getResources().getDisplayMetrics().widthPixels - dp(16));
         int h = getResources().getDisplayMetrics().heightPixels - dp(16);
-        padSize = Math.max(dp(34),Math.min(dp(56), (w-dp(110))/4));
-        root.setPadding(dp(12), dp(12), dp(12), dp(12));
+        int padSize = Math.max(dp(34), Math.min(dp(56), (w - dp(110)) / 4));
+        root.setPadding(dp(12), dp(6), dp(12), dp(12));
+        FrameLayout.LayoutParams bodyLp = new FrameLayout.LayoutParams(
+                w, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL);
+        bodyFrame.addView(root, bodyLp);
 
-        gameLabel = new TextView(this);
-        gameLabel.setTextColor(0xff36455c);
-        gameLabel.setGravity(Gravity.CENTER);
-        gameLabel.setLetterSpacing(.12f);
-        gameLabel.setSingleLine(true);
-        gameLabel.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        gameLabel.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        gameLabel.setTextSize(13);
-        gameLabel.setText("XVMU");
-        root.addView(gameLabel);
+        // Activity LED at the very top-center tip of the body.
+        ledView = new LedView(this);
+        LinearLayout.LayoutParams ledLp = new LinearLayout.LayoutParams(dp(30), dp(16));
+        ledLp.gravity = Gravity.CENTER_HORIZONTAL;
+        root.addView(ledView, ledLp);
 
-        // The VMU screen display: XD's GL pipeline in a 4:3 area
-        // (wider than the picture's 3:2, so the scale modes have
-        // room to differ — Full Width letterboxes, Zoom crops,
-        // Pixel Perfect sits at a whole multiple).
+        // The VMU screen display: XD's GL pipeline in a 4:3 area.
+        // The screen itself is untouched by the restyle.
         glRenderer = new VmuGlRenderer(this);
         glRenderer.loadPackSources();
         glView = new GLSurfaceView(this);
         glView.setEGLContextClientVersion(2);
         glView.setRenderer(glRenderer);
         glView.setRenderMode(GLSurfaceView.RENDERMODE_WHEN_DIRTY);
-        int displayW = Math.min(w-dp(48),Math.max(dp(152),(h-dp(282)-3*padSize)*4/3));
+        int displayW = Math.min(w - dp(48), Math.max(dp(152), (h - dp(282) - 3 * padSize) * 4 / 3));
         LinearLayout.LayoutParams glLp = new LinearLayout.LayoutParams(
-                displayW+dp(24), displayW * 3 / 4+dp(24));
-        glLp.topMargin = dp(8);
+                displayW + dp(24), displayW * 3 / 4 + dp(24));
+        glLp.topMargin = dp(2);
         glLp.gravity = Gravity.CENTER_HORIZONTAL;
-        android.widget.FrameLayout bezel = new android.widget.FrameLayout(this);
-        bezel.setBackground(shell(0xff253447,0xff526071,0xff16202c,16));
-        bezel.setPadding(dp(12),dp(12),dp(12),dp(12));
+        bezel = new FrameLayout(this);
+        bezel.setBackground(shell(0xff253447, 0xff526071, 0xff16202c, 16));
+        bezel.setPadding(dp(12), dp(12), dp(12), dp(12));
         bezel.addView(glView);
-        root.addView(bezel,glLp);
+        root.addView(bezel, glLp);
 
-        // Top group, directly under the screen: Load VMU / Save /
-        // VMU Link / VMU Screen in one row…
+        // Battery strip: overlaid on the body's right rim,
+        // beside the screen (positioned after layout).
+        batteryStrip = new BatteryStripView(this);
+        bodyFrame.addView(batteryStrip, new FrameLayout.LayoutParams(dp(17), dp(52)));
+
+        // Top group, directly under the screen: Load / Save /
+        // Link / Screen in one row.
         LinearLayout topRow = new LinearLayout(this);
         topRow.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout.LayoutParams tLp = new LinearLayout.LayoutParams(
@@ -296,6 +374,7 @@ public class MainActivity extends Activity {
         tLp.topMargin = dp(10);
         root.addView(topRow, tLp);
 
+        topButtons = new Button[4];
         Button loadButton = makeTopButton("Load");
         loadButton.setOnClickListener(v -> {
             Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
@@ -311,21 +390,29 @@ public class MainActivity extends Activity {
                 toast("Nothing to save — load a VMU first");
         });
         Button linkButton = makeTopButton("Link");
-        linkButton.setOnClickListener(v ->
-                startActivity(new Intent(this, LinkActivity.class)));
+        linkButton.setOnClickListener(v -> {
+            if (linkOpen)
+                closeLinkPanel();
+            else
+                openLinkPanel();
+        });
         Button screenButton = makeTopButton("Screen");
-        screenButton.setOnClickListener(v ->
-                startActivity(new Intent(this, ScreenSettingsActivity.class)));
-        loadButton.setOnTouchListener(tickOnDown);
-        saveButton.setOnTouchListener(tickOnDown);
-        linkButton.setOnTouchListener(tickOnDown);
-        screenButton.setOnTouchListener(tickOnDown);
-        topRow.addView(loadButton, topButtonLp(false));
-        topRow.addView(saveButton, topButtonLp(false));
-        topRow.addView(linkButton, topButtonLp(false));
-        topRow.addView(screenButton, topButtonLp(true));
+        screenButton.setOnClickListener(v -> {
+            if (screenOpen)
+                closeScreenPanel();
+            else
+                openScreenPanel();
+        });
+        topButtons[0] = loadButton;
+        topButtons[1] = saveButton;
+        topButtons[2] = linkButton;
+        topButtons[3] = screenButton;
+        for (int i = 0; i < 4; i++) {
+            topButtons[i].setOnTouchListener(tickOnDown);
+            topRow.addView(topButtons[i], topButtonLp(i == 3));
+        }
 
-        // …with Pause centered directly underneath, as a pill.
+        // Pause pill centered underneath.
         LinearLayout sleepRow = new LinearLayout(this);
         sleepRow.setOrientation(LinearLayout.HORIZONTAL);
         sleepRow.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -333,97 +420,238 @@ public class MainActivity extends Activity {
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         sLp.topMargin = dp(8);
         root.addView(sleepRow, sLp);
-        Button btnSleep = makePillButton("Pause");
-        bindGameButton(btnSleep, 64);
-        sleepRow.addView(btnSleep, new LinearLayout.LayoutParams(dp(150), dp(48)));
+        pauseButton = new Button(this);
+        pauseButton.setText("Pause");
+        pauseButton.setTextSize(15);
+        bindGameButton(pauseButton, 64);
+        sleepRow.addView(pauseButton, new LinearLayout.LayoutParams(dp(150), dp(48)));
 
+        // Black info block: line 1 "XVMU — <game>", line 2 the
+        // status line. Always near-black, whatever body color.
+        gameLabel = new TextView(this);
+        gameLabel.setTextColor(0xffffffff);
+        gameLabel.setGravity(Gravity.CENTER);
+        gameLabel.setLetterSpacing(.12f);
+        gameLabel.setSingleLine(true);
+        gameLabel.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        gameLabel.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        gameLabel.setTextSize(15);
+        gameLabel.setText("XVMU");
         statusLabel = new TextView(this);
-        statusLabel.setTextColor(0xff33485c);
+        statusLabel.setTextColor(0xff7fb2e5);
         statusLabel.setTextSize(14);
-        // v3: centered — v2's "Playing: ..." text hugged the left.
         statusLabel.setGravity(Gravity.CENTER_HORIZONTAL);
+        statusLabel.setSingleLine(true);
+        statusLabel.setEllipsize(android.text.TextUtils.TruncateAt.END);
+
+        LinearLayout infoBlock = new LinearLayout(this);
+        infoBlock.setOrientation(LinearLayout.VERTICAL);
+        infoBlock.setGravity(Gravity.CENTER_HORIZONTAL);
+        GradientDrawable infoBg = new GradientDrawable();
+        infoBg.setColor(0xff0a0c0e);
+        infoBg.setCornerRadius(dp(14));
+        infoBlock.setBackground(infoBg);
+        infoBlock.setPadding(dp(12), dp(12), dp(12), dp(12));
+        infoBlock.addView(gameLabel, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT));
         LinearLayout.LayoutParams stLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        stLp.topMargin = dp(10);
-        root.addView(statusLabel, stLp);
+        stLp.topMargin = dp(3);
+        infoBlock.addView(statusLabel, stLp);
+        LinearLayout.LayoutParams infoLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        infoLp.topMargin = dp(10);
+        root.addView(infoBlock, infoLp);
 
-        // Everything below the status is empty space; the controls
-        // anchor to the very bottom of the screen.
+        // Controls anchor to the very bottom.
         View spacer = new View(this);
         root.addView(spacer, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
 
-        // Controls at the bottom: D-pad left (white), A/B right
-        // (white too, v4). v3: the whole cluster sits a little
-        // higher — a small bottom margin nudges it up off the
-        // very bottom edge (Xue: up a little bit, not a big move).
         LinearLayout controls = new LinearLayout(this);
         controls.setOrientation(LinearLayout.HORIZONTAL);
+        controls.setGravity(Gravity.BOTTOM);
         LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         cLp.bottomMargin = dp(10);
         root.addView(controls, cLp);
 
-        GridLayout pad = new GridLayout(this);
-        pad.setColumnCount(3);
-        pad.setRowCount(3);
-        addPadButton(pad, "", 0, 0, 0);
-        addPadButton(pad, "▲", 0, 1, 1);   // Up
-        addPadButton(pad, "", 0, 2, 0);
-        addPadButton(pad, "◀", 1, 0, 4);   // Left
-        addPadButton(pad, "", 1, 1, 0);
-        addPadButton(pad, "▶", 1, 2, 8);   // Right
-        addPadButton(pad, "", 2, 0, 0);
-        addPadButton(pad, "▼", 2, 1, 2);   // Down
-        addPadButton(pad, "", 2, 2, 0);
-        controls.addView(pad, new LinearLayout.LayoutParams(
-                3*(padSize+dp(4)), LinearLayout.LayoutParams.WRAP_CONTENT));
+        // The Retroid D-pad (custom view; VmuArt draws it).
+        dpadView = new DpadView(this);
+        dpadView.setListener(new DpadView.Listener() {
+            @Override
+            public void onPadMask(int mask) {
+                buttonMask = (buttonMask & ~15) | mask;
+                NativeVmu.setButtons(buttonMask);
+            }
 
-        LinearLayout ab = new LinearLayout(this);
-        ab.setOrientation(LinearLayout.VERTICAL);
-        ab.setGravity(Gravity.CENTER_HORIZONTAL);
-        Button btnA = makeButton("A");
-        key(btnA,true);
-        btnA.setTextColor(0xFF222222);
-        btnA.setTextSize(20);
-        bindGameButton(btnA, 16);
-        Button btnB = makeButton("B");
-        key(btnB,true);
-        btnB.setTextColor(0xFF222222);
-        btnB.setTextSize(20);
+            @Override
+            public void onPadTick() {
+                tick();
+            }
+        });
+        int dpadPx = Math.min(dp(168), (w - dp(24)) * 42 / 100);
+        controls.addView(dpadView, new LinearLayout.LayoutParams(dpadPx, dpadPx));
+
+        // A/B: B upper-right, A lower-left — the real VMU
+        // diagonal, as in the approved mockups.
+        FrameLayout abCluster = new FrameLayout(this);
+        int abBtn = Math.min(dp(74), (w - dp(24)) * 19 / 100);
+        btnB = makeRoundButton("B");
         bindGameButton(btnB, 32);
-        LinearLayout.LayoutParams abLp = new LinearLayout.LayoutParams(padSize+dp(8), padSize+dp(8));
-        abLp.bottomMargin = dp(8);
-        ab.addView(btnA, abLp);
-        ab.addView(btnB, new LinearLayout.LayoutParams(padSize+dp(8), padSize+dp(8)));
-        controls.addView(ab, new LinearLayout.LayoutParams(
-                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        FrameLayout.LayoutParams bLp = new FrameLayout.LayoutParams(abBtn, abBtn);
+        bLp.gravity = Gravity.TOP | Gravity.RIGHT;
+        abCluster.addView(btnB, bLp);
+        btnA = makeRoundButton("A");
+        bindGameButton(btnA, 16);
+        FrameLayout.LayoutParams aLp = new FrameLayout.LayoutParams(abBtn, abBtn);
+        aLp.gravity = Gravity.BOTTOM | Gravity.LEFT;
+        abCluster.addView(btnA, aLp);
+        LinearLayout.LayoutParams abWrap = new LinearLayout.LayoutParams(
+                0, (int) (abBtn * 1.9f), 1);
+        abWrap.leftMargin = dp(6);
+        controls.addView(abCluster, abWrap);
 
-        android.widget.ScrollView page = new android.widget.ScrollView(this);
-        page.setBackgroundColor(0xff151e2a);
-        page.setPadding(dp(8),dp(8),dp(8),dp(8));
-        page.setFillViewport(true);
-        page.addView(root,new android.widget.FrameLayout.LayoutParams(w,-2,Gravity.CENTER_HORIZONTAL));
+        // Slide-out panels live in a layer that starts exactly
+        // under the VMU screen (positioned after layout).
+        panelLayer = new FrameLayout(this);
+        panelLayer.setVisibility(View.INVISIBLE);
+        page.addView(panelLayer, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT));
+        buildScreenPanel();
+        buildLinkPanel();
+
+        applyBodyColor();
         setContentView(page);
+
+        page.getViewTreeObserver().addOnGlobalLayoutListener(
+                new android.view.ViewTreeObserver.OnGlobalLayoutListener() {
+                    @Override
+                    public void onGlobalLayout() {
+                        positionOverlays(page);
+                    }
+                });
     }
 
-    private void addPadButton(GridLayout pad, String label, int row, int col, int bit) {
-        Button b = new Button(this);
-        b.setText(label);
-        b.setTextSize(18);
-        b.setTextColor(0xFF222222);
-        key(b,false);
-        GridLayout.LayoutParams lp = new GridLayout.LayoutParams(
-                GridLayout.spec(row), GridLayout.spec(col));
-        lp.width = padSize;
-        lp.height = padSize;
-        lp.setMargins(dp(2), dp(2), dp(2), dp(2));
-        if (bit != 0) {
-            bindGameButton(b, bit);
-        } else {
-            if (row == 1 && col == 1) b.setEnabled(false); else b.setVisibility(View.INVISIBLE);
+    /** Places the battery strip on the body's right rim beside
+     * the screen, and the panel layer's top exactly at the
+     * screen's bottom edge, so a panel can never cover it. */
+    private void positionOverlays(FrameLayout page) {
+        if (bezel == null || bodyFrame == null)
+            return;
+        Rect r = new Rect();
+        bodyFrame.offsetDescendantRectToMyCoords(bezel, r);
+        // Strip: straddling the body's right edge, upper screen area.
+        FrameLayout.LayoutParams slp = (FrameLayout.LayoutParams) batteryStrip.getLayoutParams();
+        int stripX = bodyRoot.getLeft() + bodyRoot.getWidth() - slp.width / 2 - dp(1);
+        int stripY = r.top + dp(16);
+        if (slp.leftMargin != stripX || slp.topMargin != stripY) {
+            slp.leftMargin = stripX;
+            slp.topMargin = stripY;
+            batteryStrip.setLayoutParams(slp);
         }
-        pad.addView(b, lp);
+        // Panel layer: from the bezel's bottom edge to the
+        // bottom of the page.
+        Rect pr = new Rect();
+        page.offsetDescendantRectToMyCoords(bezel, pr);
+        FrameLayout.LayoutParams plp = (FrameLayout.LayoutParams) panelLayer.getLayoutParams();
+        int top = pr.bottom + dp(4);
+        if (plp.topMargin != top) {
+            plp.topMargin = top;
+            panelLayer.setLayoutParams(plp);
+        }
+    }
+
+    private Button makeTopButton(String text) {
+        Button b = new Button(this);
+        b.setText(text);
+        b.setTextSize(13);
+        b.setMinWidth(0);
+        b.setMinHeight(0);
+        b.setSingleLine(true);
+        b.setPadding(dp(4), 0, dp(4), 0);
+        b.setAllCaps(false);
+        return b;
+    }
+
+    private LinearLayout.LayoutParams topButtonLp(boolean last) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(52), 1);
+        if (!last)
+            lp.rightMargin = dp(6);
+        return lp;
+    }
+
+    private Button makeRoundButton(String text) {
+        Button b = new Button(this);
+        b.setText(text);
+        b.setTextSize(22);
+        b.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        b.setPadding(0, 0, 0, 0);
+        b.setAllCaps(false);
+        return b;
+    }
+
+    /** Paints body + controls in the picked colorway. Called at
+     * build time and on resume, so a color picked in the Screen
+     * panel is live the moment the panel closes. */
+    private void applyBodyColor() {
+        if (bodyRoot == null)
+            return;
+        int i = BodyColors.load(this);
+        bodyRoot.setBackground(new VmuArt.ShellDrawable(i, dp(34)));
+        for (int s = 0; s < 4; s++) {
+            android.graphics.drawable.StateListDrawable states =
+                    new android.graphics.drawable.StateListDrawable();
+            states.addState(new int[]{android.R.attr.state_pressed},
+                    shell(darken(BodyColors.topLight(i, s)), darken(BodyColors.topDark(i, s)),
+                            BodyColors.EDGE[i], 14));
+            states.addState(new int[0],
+                    shell(BodyColors.topLight(i, s), BodyColors.topDark(i, s),
+                            BodyColors.EDGE[i], 14));
+            topButtons[s].setBackground(states);
+            topButtons[s].setTextColor(BodyColors.BTN_TEXT[i]);
+        }
+        GradientDrawable pauseBg = new GradientDrawable();
+        pauseBg.setColor(BodyColors.PAUSE_BG[i]);
+        pauseBg.setCornerRadius(dp(24));
+        pauseButton.setBackground(pauseBg);
+        pauseButton.setTextColor(BodyColors.PAUSE_TEXT[i]);
+        btnA.setBackground(roundStates(
+                BodyColors.A_LIGHT[i], BodyColors.A_DARK[i]));
+        btnA.setTextColor(BodyColors.AB_TEXT[i]);
+        btnB.setBackground(roundStates(
+                BodyColors.B_LIGHT[i], BodyColors.B_DARK[i]));
+        btnB.setTextColor(BodyColors.AB_TEXT[i]);
+        if (dpadView != null)
+            dpadView.setColorway(i);
+    }
+
+    private android.graphics.drawable.StateListDrawable roundStates(int light, int dark) {
+        android.graphics.drawable.StateListDrawable states =
+                new android.graphics.drawable.StateListDrawable();
+        states.addState(new int[]{android.R.attr.state_pressed},
+                roundGradient(darken(light), darken(dark)));
+        states.addState(new int[0], roundGradient(light, dark));
+        return states;
+    }
+
+    private GradientDrawable roundGradient(int light, int dark) {
+        GradientDrawable g = new GradientDrawable();
+        g.setShape(GradientDrawable.OVAL);
+        g.setGradientType(GradientDrawable.RADIAL_GRADIENT);
+        g.setGradientRadius(0.85f);
+        g.setGradientCenter(0.35f, 0.30f);
+        g.setColors(new int[]{light, dark});
+        g.setStroke(dp(1), 0x55000000);
+        return g;
+    }
+
+    private void refreshBattery() {
+        if (batteryStrip != null)
+            batteryStrip.setBand(VmuArt.batteryBand(
+                    XvmuWidgetProvider.batteryPct(this)));
     }
 
     /** Touch press/release drives the emulated gamepad mask. */
@@ -450,8 +678,654 @@ public class MainActivity extends Activity {
     }
 
     // ------------------------------------------------------------------
-    // Frame pump: raw snapshot -> CPU stages (FxPipeline) -> GL
+    // Slide-out panels (Premium-style rows, black accent)
     // ------------------------------------------------------------------
+    /** A menu row card: small circle icon on the left, bold
+     * title + plain description in the middle, control pill on
+     * the right. Dark rounded card on the pure-black panel. */
+    private LinearLayout menuRow(String glyph, int glyphColor, String title,
+                                 String desc, View control) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        GradientDrawable card = new GradientDrawable();
+        card.setColor(0xff0b0b0d);
+        card.setCornerRadius(dp(16));
+        card.setStroke(dp(1), 0xff1e1e24);
+        row.setBackground(card);
+        row.setPadding(dp(12), dp(10), dp(12), dp(10));
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        rlp.topMargin = dp(8);
+        row.setLayoutParams(rlp);
+
+        TextView icon = new TextView(this);
+        icon.setText(glyph);
+        icon.setTextColor(Color.WHITE);
+        icon.setTextSize(15);
+        icon.setGravity(Gravity.CENTER);
+        icon.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        GradientDrawable circle = new GradientDrawable();
+        circle.setShape(GradientDrawable.OVAL);
+        circle.setColor(glyphColor);
+        icon.setBackground(circle);
+        row.addView(icon, new LinearLayout.LayoutParams(dp(38), dp(38)));
+
+        LinearLayout texts = new LinearLayout(this);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
+        tlp.leftMargin = dp(12);
+        tlp.rightMargin = dp(10);
+        TextView t = new TextView(this);
+        t.setText(title);
+        t.setTextColor(Color.WHITE);
+        t.setTextSize(15);
+        t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        texts.addView(t);
+        TextView d = new TextView(this);
+        d.setText(desc);
+        d.setTextColor(0xff9a9aa2);
+        d.setTextSize(12);
+        texts.addView(d);
+        row.addView(texts, tlp);
+
+        if (control != null)
+            row.addView(control);
+        return row;
+    }
+
+    /** A filled black pill control with a light glow outline. */
+    private Button pillButton(String text) {
+        Button b = new Button(this);
+        b.setText(text);
+        b.setTextColor(Color.WHITE);
+        b.setTextSize(13);
+        b.setAllCaps(false);
+        b.setMinWidth(0);
+        b.setMinHeight(0);
+        b.setPadding(dp(14), dp(8), dp(14), dp(8));
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(0xff000000);
+        g.setCornerRadius(dp(20));
+        g.setStroke(dp(1), 0xff3a3a44);
+        b.setBackground(g);
+        b.setOnTouchListener(tickOnDown);
+        return b;
+    }
+
+    private SeekBar menuSeek() {
+        SeekBar s = new SeekBar(this);
+        s.setProgressTintList(ColorStateList.valueOf(0xffffffff));
+        s.setThumbTintList(ColorStateList.valueOf(0xffffffff));
+        return s;
+    }
+
+    private TextView seekValue() {
+        TextView t = new TextView(this);
+        t.setTextColor(Color.WHITE);
+        t.setTextSize(14);
+        t.setGravity(Gravity.CENTER);
+        t.setMinWidth(dp(46));
+        return t;
+    }
+
+    private LinearLayout panelShell() {
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setBackgroundColor(Color.BLACK);
+        panel.setPadding(dp(10), dp(4), dp(10), dp(12));
+        panel.setVisibility(View.INVISIBLE);
+        panelLayer.addView(panel, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT));
+        return panel;
+    }
+
+    private ScrollView panelScroll(LinearLayout panel) {
+        ScrollView sc = new ScrollView(this);
+        sc.setBackgroundColor(Color.BLACK);
+        panel.addView(sc, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
+        LinearLayout inner = new LinearLayout(this);
+        inner.setOrientation(LinearLayout.VERTICAL);
+        sc.addView(inner, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT));
+        returnScTarget = inner;
+        return sc;
+    }
+
+    private LinearLayout returnScTarget;
+
+    // ---------------- Screen panel ----------------
+    private void buildScreenPanel() {
+        screenPanel = panelShell();
+        panelScroll(screenPanel);
+        LinearLayout inner = returnScTarget;
+
+        scaleButton = pillButton("");
+        scaleButton.setOnClickListener(v -> {
+            FxSettings.scaleMode = (FxSettings.scaleMode + 1) % FxSettings.SCALE_LABELS.length;
+            screenChanged();
+        });
+        inner.addView(menuRow("⤢", 0xff2b4f9e, "Scale",
+                "How the VMU picture fits the screen", scaleButton));
+
+        patternButton = pillButton("");
+        patternButton.setOnClickListener(v -> {
+            FxSettings.pattern = (FxSettings.pattern + 1) % FxSettings.SHADER_LABELS.length;
+            screenChanged();
+        });
+        inner.addView(menuRow("▦", 0xff5e35a8, "Pattern",
+                "LCD shader pattern laid over the picture", patternButton));
+
+        strengthSeek = menuSeek();
+        strengthSeek.setMax(20);
+        strengthSeek.setProgress(FxSettings.strength / 5);
+        strengthSeek.setOnSeekBarChangeListener(seekListener(() -> {
+            FxSettings.strength = strengthSeek.getProgress() * 5;
+            screenChanged();
+        }));
+        strengthValue = seekValue();
+        LinearLayout strengthCtl = seekControl(strengthSeek, strengthValue);
+        inner.addView(menuRow("◐", 0xff2e7d46, "Pattern strength",
+                "How strong the pattern shows", strengthCtl));
+
+        ccButton = pillButton("");
+        ccButton.setOnClickListener(v -> {
+            FxSettings.colorCorrection = !FxSettings.colorCorrection;
+            screenChanged();
+        });
+        inner.addView(menuRow("◑", 0xffb8860b, "Colors",
+                "Color correction for the LCD palette", ccButton));
+
+        ghostButton = pillButton("");
+        ghostButton.setOnClickListener(v -> {
+            FxSettings.ghosting = FxSettings.ghosting == FxSettings.GH_OFF
+                    ? FxSettings.GH_LIGHT : FxSettings.GH_OFF;
+            screenChanged();
+        });
+        inner.addView(menuRow("☰", 0xff3a6ab5, "Ghosting",
+                "LCD motion trail, like the real panel", ghostButton));
+
+        ghostSeek = menuSeek();
+        ghostSeek.setMax(19);
+        ghostSeek.setProgress(FxSettings.ghostStrength / 5);
+        ghostSeek.setOnSeekBarChangeListener(seekListener(() -> {
+            FxSettings.ghostStrength = ghostSeek.getProgress() * 5;
+            screenChanged();
+        }));
+        ghostValue = seekValue();
+        inner.addView(menuRow("≋", 0xff3a6ab5, "Ghost strength",
+                "How long the trail lingers", seekControl(ghostSeek, ghostValue)));
+
+        filterButton = pillButton("");
+        filterButton.setOnClickListener(v -> {
+            FxSettings.filter = (FxSettings.filter + 1) % FxSettings.FILTER_LABELS.length;
+            screenChanged();
+        });
+        inner.addView(menuRow("✦", 0xff7c1d22, "Scaling filter",
+                "Upscaling filter for the picture", filterButton));
+
+        bodyColorValue = seekValue();
+        bodyColorValue.setGravity(Gravity.CENTER_VERTICAL);
+        inner.addView(menuRow("●", 0xff36455c, "Body color",
+                "Applies to the app and the widget", bodyColorValue));
+
+        GridLayout swatchGrid = new GridLayout(this);
+        swatchGrid.setColumnCount(6);
+        LinearLayout.LayoutParams gridLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        gridLp.topMargin = dp(8);
+        swatchGrid.setLayoutParams(gridLp);
+        swatches = new View[BodyColors.NAMES.length];
+        for (int i = 0; i < swatches.length; i++) {
+            swatches[i] = makeSwatch(i);
+            GridLayout.LayoutParams lp = new GridLayout.LayoutParams(
+                    GridLayout.spec(i / 6), GridLayout.spec(i % 6));
+            lp.width = 0;
+            lp.height = dp(44);
+            lp.columnSpec = GridLayout.spec(i % 6, 1f);
+            lp.setMargins(dp(4), dp(4), dp(4), dp(4));
+            swatchGrid.addView(swatches[i], lp);
+        }
+        inner.addView(swatchGrid);
+        refreshScreenLabels();
+    }
+
+    private SeekBar.OnSeekBarChangeListener seekListener(final Runnable onChange) {
+        return new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar sb, int progress, boolean fromUser) {
+                if (fromUser)
+                    onChange.run();
+            }
+
+            @Override public void onStartTrackingTouch(SeekBar sb) { }
+            @Override public void onStopTrackingTouch(SeekBar sb) { }
+        };
+    }
+
+    private LinearLayout seekControl(SeekBar seek, TextView value) {
+        LinearLayout ctl = new LinearLayout(this);
+        ctl.setOrientation(LinearLayout.HORIZONTAL);
+        ctl.setGravity(Gravity.CENTER_VERTICAL);
+        ctl.addView(seek, new LinearLayout.LayoutParams(
+                dp(110), LinearLayout.LayoutParams.WRAP_CONTENT));
+        ctl.addView(value);
+        return ctl;
+    }
+
+    private View makeSwatch(final int idx) {
+        View v = new View(this);
+        v.setContentDescription(BodyColors.NAMES[idx]);
+        v.setOnClickListener(x -> {
+            BodyColors.save(this, idx);
+            tick();
+            applyBodyColor();
+            refreshSwatches();
+            XvmuWidgetProvider.requestUpdate(this);
+        });
+        return v;
+    }
+
+    private void styleSwatch(View v, int idx, boolean selected) {
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{BodyColors.LIGHT[idx], BodyColors.DARK[idx]});
+        g.setCornerRadius(dp(10));
+        g.setStroke(dp(selected ? 3 : 1),
+                selected ? Color.WHITE : BodyColors.EDGE[idx]);
+        v.setBackground(g);
+    }
+
+    private void refreshSwatches() {
+        if (swatches == null)
+            return;
+        int cur = BodyColors.load(this);
+        bodyColorValue.setText(BodyColors.NAMES[cur]);
+        for (int i = 0; i < swatches.length; i++)
+            styleSwatch(swatches[i], i, i == cur);
+    }
+
+    private void screenChanged() {
+        FxSettings.save(this);
+        refreshScreenLabels();
+    }
+
+    private void refreshScreenLabels() {
+        scaleButton.setText(FxSettings.SCALE_LABELS[FxSettings.scaleMode]);
+        patternButton.setText(FxSettings.SHADER_LABELS[FxSettings.pattern]);
+        strengthValue.setText(FxSettings.strength + "%");
+        if (strengthSeek.getProgress() != FxSettings.strength / 5)
+            strengthSeek.setProgress(FxSettings.strength / 5);
+        ccButton.setText(FxSettings.colorCorrection ? "On" : "Off");
+        ghostButton.setText(FxSettings.ghosting != FxSettings.GH_OFF ? "On" : "Off");
+        ghostValue.setText(FxSettings.ghostStrength + "%");
+        if (ghostSeek.getProgress() != FxSettings.ghostStrength / 5)
+            ghostSeek.setProgress(FxSettings.ghostStrength / 5);
+        ghostSeek.setEnabled(FxSettings.ghosting != FxSettings.GH_OFF);
+        filterButton.setText(FxSettings.FILTER_LABELS[FxSettings.filter]);
+        refreshSwatches();
+    }
+
+    private void openScreenPanel() {
+        if (linkOpen)
+            closeLinkPanel();
+        refreshScreenLabels();
+        panelLayer.setVisibility(View.VISIBLE);
+        screenPanel.setVisibility(View.VISIBLE);
+        screenPanel.post(() -> {
+            screenPanel.setTranslationX(screenPanel.getWidth());
+            screenPanel.animate().translationX(0)
+                    .setDuration(240)
+                    .setInterpolator(new DecelerateInterpolator())
+                    .start();
+        });
+        screenOpen = true;
+    }
+
+    private void closeScreenPanel() {
+        screenOpen = false;
+        screenPanel.animate().translationX(screenPanel.getWidth())
+                .setDuration(200)
+                .setInterpolator(new DecelerateInterpolator())
+                .withEndAction(() -> {
+                    screenPanel.setVisibility(View.INVISIBLE);
+                    if (!linkOpen)
+                        panelLayer.setVisibility(View.INVISIBLE);
+                })
+                .start();
+    }
+
+    // ---------------- Link panel ----------------
+    private void buildLinkPanel() {
+        linkPanel = panelShell();
+        panelScroll(linkPanel);
+        LinearLayout inner = returnScTarget;
+
+        linkStatusLabel = new TextView(this);
+        linkStatusLabel.setTextColor(Color.WHITE);
+        linkStatusLabel.setTextSize(14);
+        inner.addView(menuRow("⇄", 0xff2e7d46, "VMU Link",
+                "Link with XD on the Thor, like two VMUs plugged together",
+                linkStatusLabel));
+
+        hostButton = pillButton("Host");
+        hostButton.setOnClickListener(v -> hostLink());
+        inner.addView(menuRow("⌂", 0xff2b4f9e, "Host a link",
+                "This phone hosts; the other VMU joins it", hostButton));
+
+        // Join by IP sits high in the panel, so it stays visible
+        // above the on-screen keyboard.
+        LinearLayout ipCtl = new LinearLayout(this);
+        ipCtl.setOrientation(LinearLayout.HORIZONTAL);
+        ipCtl.setGravity(Gravity.CENTER_VERTICAL);
+        ipField = new EditText(this);
+        ipField.setHint("192.168.1.20");
+        ipField.setTextColor(Color.WHITE);
+        ipField.setHintTextColor(0xff757575);
+        ipField.setTextSize(14);
+        ipField.setKeyListener(android.text.method.DigitsKeyListener.getInstance("0123456789."));
+        ipField.setRawInputType(InputType.TYPE_CLASS_TEXT
+                | InputType.TYPE_TEXT_VARIATION_URI | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        ipField.setSingleLine(true);
+        GradientDrawable ipBg = new GradientDrawable();
+        ipBg.setColor(0xff000000);
+        ipBg.setCornerRadius(dp(12));
+        ipBg.setStroke(dp(1), 0xff3a3a44);
+        ipField.setBackground(ipBg);
+        ipField.setPadding(dp(10), dp(6), dp(10), dp(6));
+        ipCtl.addView(ipField, new LinearLayout.LayoutParams(
+                dp(132), LinearLayout.LayoutParams.WRAP_CONTENT));
+        Button joinButton = pillButton("Join");
+        joinButton.setOnClickListener(v -> {
+            String ip = ipField.getText().toString().trim();
+            if (ip.isEmpty()) {
+                toast("Type the host's IP first");
+                return;
+            }
+            joinLink(ip);
+        });
+        LinearLayout.LayoutParams jLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        jLp.leftMargin = dp(8);
+        ipCtl.addView(joinButton, jLp);
+        inner.addView(menuRow("➜", 0xff5e35a8, "Join by IP",
+                "Type the host's address and join it", ipCtl));
+
+        TextView foundLabel = new TextView(this);
+        foundLabel.setText("Hosts on your Wi-Fi:");
+        foundLabel.setTextColor(0xff9a9aa2);
+        foundLabel.setTextSize(13);
+        LinearLayout.LayoutParams fLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        fLp.topMargin = dp(12);
+        fLp.leftMargin = dp(4);
+        inner.addView(foundLabel, fLp);
+        hostListBox = new LinearLayout(this);
+        hostListBox.setOrientation(LinearLayout.VERTICAL);
+        inner.addView(hostListBox);
+
+        unplugButton = pillButton("Unplug");
+        unplugButton.setOnClickListener(v -> unplugLink());
+        inner.addView(menuRow("✕", 0xff7c1d22, "Unplug",
+                "End the link session", unplugButton));
+
+        Button resetButton = pillButton("Reset");
+        resetButton.setOnClickListener(v -> {
+            NativeVmu.linkReset();
+            toast("VMU reset");
+        });
+        inner.addView(menuRow("↺", 0xffb8860b, "Reset VMU",
+                "Reset the emulated VMU", resetButton));
+
+        TextView hint = new TextView(this);
+        hint.setText("The link stays up while you play. Back closes this menu.");
+        hint.setTextColor(0xff9a9aa2);
+        hint.setTextSize(12);
+        LinearLayout.LayoutParams hLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        hLp.topMargin = dp(12);
+        hLp.leftMargin = dp(4);
+        inner.addView(hint, hLp);
+    }
+
+    private void openLinkPanel() {
+        if (screenOpen)
+            closeScreenPanel();
+        panelLayer.setVisibility(View.VISIBLE);
+        linkPanel.setVisibility(View.VISIBLE);
+        linkPanel.post(() -> {
+            linkPanel.setTranslationY(linkPanel.getHeight());
+            linkPanel.animate().translationY(0)
+                    .setDuration(240)
+                    .setInterpolator(new DecelerateInterpolator())
+                    .start();
+        });
+        linkOpen = true;
+        acquireMulticastLock();
+        if (NativeVmu.linkState() == NativeVmu.LINK_IDLE)
+            startDiscovery();
+        refreshLinkStatus();
+        ui.post(linkPoll);
+    }
+
+    private void closeLinkPanel() {
+        linkOpen = false;
+        ui.removeCallbacks(linkPoll);
+        stopDiscoveryQuietly();
+        releaseMulticastLock();
+        linkPanel.animate().translationY(linkPanel.getHeight())
+                .setDuration(200)
+                .setInterpolator(new DecelerateInterpolator())
+                .withEndAction(() -> {
+                    linkPanel.setVisibility(View.INVISIBLE);
+                    if (!screenOpen)
+                        panelLayer.setVisibility(View.INVISIBLE);
+                })
+                .start();
+    }
+
+    private void refreshLinkStatus() {
+        if (linkStatusLabel == null)
+            return;
+        int st = NativeVmu.linkState();
+        linkStatusLabel.setText(NativeVmu.linkStatus());
+        boolean session = st != NativeVmu.LINK_IDLE;
+        unplugButton.setEnabled(session);
+        hostButton.setEnabled(!session);
+    }
+
+    private void hostLink() {
+        stopDiscoveryQuietly();
+        String err = NativeVmu.linkHostWifi();
+        if (!err.isEmpty()) {
+            toast(err);
+            startDiscovery();
+            return;
+        }
+        registerService();
+        refreshLinkStatus();
+    }
+
+    private void joinLink(String ip) {
+        stopDiscoveryQuietly();
+        unregisterServiceQuietly();
+        String err = NativeVmu.linkJoinWifi(ip);
+        if (!err.isEmpty()) {
+            toast(err);
+            startDiscovery();
+            return;
+        }
+        refreshLinkStatus();
+    }
+
+    private void unplugLink() {
+        NativeVmu.linkStop();
+        unregisterServiceQuietly();
+        startDiscovery();
+        refreshLinkStatus();
+    }
+
+    // ------------------------------------------------------------------
+    // NSD: advertise when hosting, discover when looking to join.
+    // Same service type and name XD uses. (Ported from the old
+    // LinkActivity unchanged.)
+    // ------------------------------------------------------------------
+    private void registerService() {
+        if (registered || nsd == null)
+            return;
+        try {
+            NsdServiceInfo info = new NsdServiceInfo();
+            info.setServiceName(NSD_SERVICE_NAME);
+            info.setServiceType(NSD_SERVICE_TYPE);
+            info.setPort(LINK_PORT);
+            registrationListener = new NsdManager.RegistrationListener() {
+                @Override public void onServiceRegistered(NsdServiceInfo i) { registered = true; }
+                @Override public void onRegistrationFailed(NsdServiceInfo i, int e) { registered = false; }
+                @Override public void onServiceUnregistered(NsdServiceInfo i) { registered = false; }
+                @Override public void onUnregistrationFailed(NsdServiceInfo i, int e) { }
+            };
+            nsd.registerService(info, NsdManager.PROTOCOL_DNS_SD, registrationListener);
+        } catch (Throwable t) {
+            // Discovery/registration is a convenience; manual IP
+            // join still works without it.
+        }
+    }
+
+    private void unregisterServiceQuietly() {
+        if (!registered || nsd == null || registrationListener == null)
+            return;
+        try {
+            nsd.unregisterService(registrationListener);
+        } catch (Throwable ignored) {
+        }
+        registered = false;
+    }
+
+    private void startDiscovery() {
+        if (discovering || nsd == null)
+            return;
+        try {
+            discoveryListener = new NsdManager.DiscoveryListener() {
+                @Override
+                public void onServiceFound(NsdServiceInfo info) {
+                    if (!NSD_SERVICE_TYPE.equals(info.getServiceType()))
+                        return;
+                    resolveNext(info);
+                }
+
+                @Override
+                public void onServiceLost(NsdServiceInfo info) {
+                    ui.post(() -> {
+                        foundHosts.remove(info.getServiceName());
+                        rebuildHostList();
+                    });
+                }
+
+                @Override public void onDiscoveryStarted(String type) { discovering = true; }
+                @Override public void onDiscoveryStopped(String type) { discovering = false; }
+                @Override public void onStartDiscoveryFailed(String type, int e) { discovering = false; }
+                @Override public void onStopDiscoveryFailed(String type, int e) { discovering = false; }
+            };
+            nsd.discoverServices(NSD_SERVICE_TYPE, NsdManager.PROTOCOL_DNS_SD, discoveryListener);
+        } catch (Throwable t) {
+            discovering = false;
+        }
+    }
+
+    private void stopDiscoveryQuietly() {
+        if (!discovering || nsd == null || discoveryListener == null)
+            return;
+        try {
+            nsd.stopServiceDiscovery(discoveryListener);
+        } catch (Throwable ignored) {
+        }
+        discovering = false;
+    }
+
+    /** NsdManager only allows one resolve at a time on older APIs;
+     * chain them simply and drop failures. */
+    private void resolveNext(final NsdServiceInfo info) {
+        if (resolving)
+            return;
+        resolving = true;
+        try {
+            nsd.resolveService(info, new NsdManager.ResolveListener() {
+                @Override
+                public void onServiceResolved(NsdServiceInfo resolved) {
+                    resolving = false;
+                    if (resolved.getHost() != null) {
+                        final String name = resolved.getServiceName();
+                        final String ip = resolved.getHost().getHostAddress();
+                        ui.post(() -> {
+                            foundHosts.put(name, ip);
+                            rebuildHostList();
+                        });
+                    }
+                }
+
+                @Override
+                public void onResolveFailed(NsdServiceInfo i, int e) {
+                    resolving = false;
+                }
+            });
+        } catch (Throwable t) {
+            resolving = false;
+        }
+    }
+
+    private void rebuildHostList() {
+        if (hostListBox == null)
+            return;
+        hostListBox.removeAllViews();
+        for (final Map.Entry<String, String> e : foundHosts.entrySet()) {
+            Button row = pillButton(e.getKey() + " — " + e.getValue());
+            row.setOnClickListener(v -> joinLink(e.getValue()));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.topMargin = dp(6);
+            hostListBox.addView(row, lp);
+        }
+    }
+
+    private void acquireMulticastLock() {
+        try {
+            if (multicastLock == null) {
+                WifiManager wm = (WifiManager) getApplicationContext()
+                        .getSystemService(Context.WIFI_SERVICE);
+                if (wm == null)
+                    return;
+                multicastLock = wm.createMulticastLock("xvmu-nsd");
+                multicastLock.setReferenceCounted(false);
+            }
+            if (!multicastLock.isHeld())
+                multicastLock.acquire();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void releaseMulticastLock() {
+        try {
+            if (multicastLock != null && multicastLock.isHeld())
+                multicastLock.release();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Frame pump: raw snapshot -> CPU stages (FxPipeline) -> GL.
+    // Also saves the widget's frame a few times a minute.
+    // ------------------------------------------------------------------
+    private int[] lastProcessedFrame;
+
     private void pumpFrame() {
         if (FxSettings.generation != seenFxGeneration) {
             seenFxGeneration = FxSettings.generation;
@@ -466,8 +1340,30 @@ public class MainActivity extends Activity {
         }
         if (haveFrame && (changed || fxPipeline.isSettling())) {
             glRenderer.setFx(FxSettings.snapshot());
-            glRenderer.setFrame(fxPipeline.process(lcdPixels));
+            int[] processed = fxPipeline.process(lcdPixels);
+            lastProcessedFrame = processed;
+            glRenderer.setFrame(processed);
             glView.requestRender();
+            if (changed && ++frameSaveTick % 150 == 0)
+                saveWidgetFrame(false);
+        }
+    }
+
+    /** Saves the current LCD frame (the FX pipeline's output)
+     * as the widget's screen picture. */
+    private void saveWidgetFrame(boolean force) {
+        if (lastProcessedFrame == null)
+            return;
+        try {
+            Bitmap small = Bitmap.createBitmap(lastProcessedFrame, 48, 32,
+                    Bitmap.Config.ARGB_8888);
+            Bitmap big = Bitmap.createScaledBitmap(small, 192, 128, false);
+            File f = new File(getFilesDir(), VmuArt.FRAME_FILE);
+            try (OutputStream out = new FileOutputStream(f)) {
+                big.compress(Bitmap.CompressFormat.PNG, 100, out);
+            }
+            XvmuWidgetProvider.requestUpdate(this);
+        } catch (Throwable ignored) {
         }
     }
 
@@ -485,6 +1381,10 @@ public class MainActivity extends Activity {
         statusLabel.setText(game.isEmpty()
                 ? "VMU running (no game file inside this image)."
                 : "Playing: " + game.trim());
+        // The widget's info block shows the same game name.
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                .putString(VmuArt.PREF_GAME, game.trim()).apply();
+        XvmuWidgetProvider.requestUpdate(this);
     }
 
     @Override
