@@ -11,6 +11,8 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
@@ -32,11 +34,13 @@ import java.io.OutputStream;
  *
  * v2 layout (Xue's spec, 2026-12-25): the VMU screen display sits
  * at the top; directly under it, the action group — Load VMU,
- * Save, VMU Link, VMU Screen — with Sleep centered underneath
- * the Save button as a pill (its v1 color, only the shape
- * changed); the D-pad and A/B sit at the very BOTTOM of the
- * screen where the thumbs rest. D-pad buttons are white, A is
- * red, B is blue (v3 — Xue asked for blue over v2's yellow).
+ * Save, VMU Link, VMU Screen — with the Pause pill centered
+ * underneath the Save button (v4: relabeled from "Sleep" — it
+ * drives the VMU sleep bit, which pauses the VMU; its v1 color,
+ * only the shape changed in v2); the D-pad and A/B sit at the
+ * very BOTTOM of the screen where the thumbs rest. D-pad
+ * buttons are white; A and B are white too as of v4 (Xue: the
+ * v2/v3 colors — A red, B yellow then blue — looked weird).
  *
  * The screen itself is XD's VMU screen pipeline (see
  * VmuGlRenderer / FxPipeline / FxSettings): GL scaling filters,
@@ -191,8 +195,8 @@ public class MainActivity extends Activity {
         return lp;
     }
 
-    /** Sleep keeps its v1 colors (slate, white text) — v2 changes
-     * only its shape, to a pill. */
+    /** The Pause pill keeps its v1 colors (slate, white text) —
+     * v2 changed only its shape, to a pill. */
     private Button makePillButton(String text) {
         Button b = new Button(this);
         b.setText(text);
@@ -203,6 +207,24 @@ public class MainActivity extends Activity {
         b.setBackground(d);
         return b;
     }
+
+    /** v4: one short, light vibration tick per button press, so
+     * every button in the app feels the same. Fired on
+     * press-down, never on release. */
+    private void tick() {
+        Vibrator vib = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+        if (vib != null)
+            vib.vibrate(VibrationEffect.createOneShot(
+                    25, VibrationEffect.DEFAULT_AMPLITUDE));
+    }
+
+    /** v4: the top-row buttons are click-driven; this listener
+     * only adds the press-down tick and lets the click through. */
+    private final View.OnTouchListener tickOnDown = (v, ev) -> {
+        if (ev.getActionMasked() == MotionEvent.ACTION_DOWN)
+            tick();
+        return false;
+    };
 
     private void buildUi() {
         LinearLayout root = new LinearLayout(this);
@@ -261,12 +283,16 @@ public class MainActivity extends Activity {
         Button screenButton = makeTopButton("VMU Screen");
         screenButton.setOnClickListener(v ->
                 startActivity(new Intent(this, ScreenSettingsActivity.class)));
+        loadButton.setOnTouchListener(tickOnDown);
+        saveButton.setOnTouchListener(tickOnDown);
+        linkButton.setOnTouchListener(tickOnDown);
+        screenButton.setOnTouchListener(tickOnDown);
         topRow.addView(loadButton, topButtonLp(false));
         topRow.addView(saveButton, topButtonLp(false));
         topRow.addView(linkButton, topButtonLp(false));
         topRow.addView(screenButton, topButtonLp(true));
 
-        // …with Sleep centered directly underneath, as a pill.
+        // …with Pause centered directly underneath, as a pill.
         LinearLayout sleepRow = new LinearLayout(this);
         sleepRow.setOrientation(LinearLayout.HORIZONTAL);
         sleepRow.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -274,7 +300,7 @@ public class MainActivity extends Activity {
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         sLp.topMargin = dp(8);
         root.addView(sleepRow, sLp);
-        Button btnSleep = makePillButton("Sleep");
+        Button btnSleep = makePillButton("Pause");
         bindGameButton(btnSleep, 64);
         sleepRow.addView(btnSleep, new LinearLayout.LayoutParams(dp(150), dp(48)));
 
@@ -295,7 +321,7 @@ public class MainActivity extends Activity {
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
 
         // Controls at the bottom: D-pad left (white), A/B right
-        // (A red, B blue). v3: the whole cluster sits a little
+        // (white too, v4). v3: the whole cluster sits a little
         // higher — a small bottom margin nudges it up off the
         // very bottom edge (Xue: up a little bit, not a big move).
         LinearLayout controls = new LinearLayout(this);
@@ -324,12 +350,13 @@ public class MainActivity extends Activity {
         ab.setOrientation(LinearLayout.VERTICAL);
         ab.setGravity(Gravity.CENTER_HORIZONTAL);
         Button btnA = makeButton("A");
-        btnA.setBackgroundColor(0xFFED1C24); // Dreamcast red (XD's DC_RED)
+        btnA.setBackgroundColor(Color.WHITE); // v4: white, matching the D-pad
+        btnA.setTextColor(0xFF222222);
         btnA.setTextSize(20);
         bindGameButton(btnA, 16);
         Button btnB = makeButton("B");
-        btnB.setBackgroundColor(0xFF2196F3); // v3: blue (Xue) — v2 was yellow
-        btnB.setTextColor(Color.WHITE);
+        btnB.setBackgroundColor(Color.WHITE); // v4: white too (was blue in v3)
+        btnB.setTextColor(0xFF222222);
         btnB.setTextSize(20);
         bindGameButton(btnB, 32);
         LinearLayout.LayoutParams abLp = new LinearLayout.LayoutParams(dp(84), dp(64));
@@ -366,6 +393,7 @@ public class MainActivity extends Activity {
         b.setOnTouchListener((v, ev) -> {
             switch (ev.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
+                    tick();
                     buttonMask |= bit;
                     NativeVmu.setButtons(buttonMask);
                     v.setPressed(true);
