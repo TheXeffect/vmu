@@ -74,6 +74,50 @@ import java.util.Random;
  * The VMU itself is libevmu (XD's vendored core); the link is
  * XD's vmu_link transport, so this app and XD speak the same
  * protocol.
+ *
+ * vc9 (1.8) — fixes from Xue's live test of 1.7:
+ *  - Back with a panel open closed the whole app on his
+ *    phone: with targetSdk 36, Android 15+ routes Back to
+ *    predictive back and never calls onBackPressed. The
+ *    manifest now opts out (enableOnBackInvokedCallback=
+ *    false) and dispatchKeyEvent closes an open panel first
+ *    as a second line of defense.
+ *  - The Screen panel filled the whole display on tall
+ *    portrait screens; it is now a partial-height sheet
+ *    (Link keeps the full layer — its keyboard needs it).
+ *  - The D-pad / A/B cluster no longer stretches to the
+ *    bottom of a tall screen: it sits grouped under the
+ *    info block like the design renders, A/B close together.
+ *  - The top LED dot read as tiny and static: the view is
+ *    bigger with a larger glowing core, and the flicker
+ *    runs in short irregular bursts.
+ *  - BodyColors values are sampled from the design renders
+ *    (see BodyColors), with a one-time 1.6 color migration.
+ *
+ * vc11 (1.10) — direction change from Xue's 1.8/1.9 test:
+ *  - The body fills the full screen height again (1.7
+ *    style): vc10's 9% top-margin drop is removed and the
+ *    weighted spacer is back, so the D-pad / A/B cluster
+ *    sits low at the bottom — but the cluster keeps vc9's
+ *    compact A/B grouping.
+ *  - Off-White and White RGB shells are true white now
+ *    (they rendered warm cream); see BodyColors.
+ *
+ * vc12 (1.11) — one layout change from Xue's 1.10 test:
+ *  - The A and B buttons sat too far down: the control
+ *    row's bottom margin grows by 28dp (10 -> 38), so the
+ *    whole row (D-pad + A/B cluster) rises off the bottom
+ *    edge together, alignment and cluster geometry
+ *    unchanged.
+ *
+ * vc13 (1.12) — one layout change from Xue's 1.11 test:
+ *  - The Screen sheet's top edge landed below the
+ *    Load/Save/Link/Screen row, leaving a strip of colored
+ *    body visible between the LCD and the black panel.
+ *    The sheet now fills the whole panel layer (was 62%):
+ *    the layer's top already sits at the bezel's bottom
+ *    edge, so the sheet's top edge sits immediately under
+ *    the LCD and the button row is fully covered.
  */
 public class MainActivity extends Activity {
     private static final String PREFS = "xvmu";
@@ -147,14 +191,29 @@ public class MainActivity extends Activity {
         }
     };
 
-    /** The activity LED flicker: irregular on/off at random
-     * intervals (90 ms – 2.6 s), like a real activity light. */
+    private boolean ledOn = true;
+
+    /** The activity LED flicker: short irregular bursts with
+     * the occasional longer dark pause, like a real activity
+     * light — never a steady blink. (vc9: the vc8 loop could
+     * sit in one state for up to ~2.6 s at a time, which read
+     * as a static dot; bursts keep it visibly alive.) */
     private final Runnable ledLoop = new Runnable() {
         @Override
         public void run() {
-            if (ledView != null)
-                ledView.setOn(rnd.nextInt(100) < 78);
-            ui.postDelayed(this, 90 + rnd.nextInt(2500));
+            if (ledView == null)
+                return;
+            ledOn = !ledOn;
+            ledView.setOn(ledOn);
+            int delay;
+            if (ledOn) {
+                delay = 40 + rnd.nextInt(320);      // brief flash
+            } else if (rnd.nextInt(100) < 14) {
+                delay = 700 + rnd.nextInt(1400);    // occasional pause
+            } else {
+                delay = 50 + rnd.nextInt(260);      // short gap
+            }
+            ui.postDelayed(this, delay);
         }
     };
 
@@ -272,6 +331,28 @@ public class MainActivity extends Activity {
         super.onBackPressed();
     }
 
+    /** Second line of defense for the vc8 back bug: catch the
+     * Back key at dispatch time, before any view can swallow
+     * it, and close an open panel instead of finishing. (The
+     * root fix is in the manifest: opting out of predictive
+     * back so onBackPressed is called at all on Android 15+.) */
+    @Override
+    public boolean dispatchKeyEvent(android.view.KeyEvent event) {
+        if (event.getKeyCode() == android.view.KeyEvent.KEYCODE_BACK
+                && event.getAction() == android.view.KeyEvent.ACTION_DOWN
+                && event.getRepeatCount() == 0) {
+            if (screenOpen) {
+                closeScreenPanel();
+                return true;
+            }
+            if (linkOpen) {
+                closeLinkPanel();
+                return true;
+            }
+        }
+        return super.dispatchKeyEvent(event);
+    }
+
     // ------------------------------------------------------------------
     // UI construction (programmatic — no layouts, like Xue's other apps)
     // ------------------------------------------------------------------
@@ -332,12 +413,26 @@ public class MainActivity extends Activity {
         int padSize = Math.max(dp(34), Math.min(dp(56), (w - dp(110)) / 4));
         root.setPadding(dp(12), dp(6), dp(12), dp(12));
         FrameLayout.LayoutParams bodyLp = new FrameLayout.LayoutParams(
-                w, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL);
+                w, FrameLayout.LayoutParams.MATCH_PARENT, Gravity.CENTER_HORIZONTAL);
+        // vc11: the body fills the full screen height again,
+        // like 1.7. The page ScrollView has fillViewport on,
+        // so bodyFrame is stretched to the viewport height
+        // and this MATCH_PARENT root fills it; the weighted
+        // spacer below the info block then pushes the
+        // control cluster down to the bottom. (vc10's 9%
+        // top-margin drop is gone — the owner changed
+        // direction after testing 1.8/1.9: full screen,
+        // buttons low.) The minimum height is a backstop
+        // so the shell still fills the screen even if the
+        // frame measures short.
+        root.setMinimumHeight(h);
         bodyFrame.addView(root, bodyLp);
 
         // Activity LED at the very top-center tip of the body.
+        // (vc9: a bigger stage — in vc8 the view was 30x16dp
+        // with a ~2.4dp core, which read as a tiny static dot.)
         ledView = new LedView(this);
-        LinearLayout.LayoutParams ledLp = new LinearLayout.LayoutParams(dp(30), dp(16));
+        LinearLayout.LayoutParams ledLp = new LinearLayout.LayoutParams(dp(52), dp(30));
         ledLp.gravity = Gravity.CENTER_HORIZONTAL;
         root.addView(ledView, ledLp);
 
@@ -464,9 +559,21 @@ public class MainActivity extends Activity {
         infoLp.topMargin = dp(10);
         root.addView(infoBlock, infoLp);
 
-        // Controls anchor to the very bottom.
+        // Fixed breathing room directly under the info
+        // block (kept from vc9).
         View spacer = new View(this);
         root.addView(spacer, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(14)));
+
+        // vc11: the flexible spacer is BACK (vc9 removed it;
+        // vc8 had it). It absorbs whatever screen height the
+        // fixed content doesn't use, so with the full-height
+        // body the D-pad / A/B cluster sits LOW, down at the
+        // bottom like 1.7 — while the cluster itself keeps
+        // vc9's compact grouping: A and B close together on
+        // their diagonal, NOT stretched to opposite corners.
+        View flexSpacer = new View(this);
+        root.addView(flexSpacer, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
 
         LinearLayout controls = new LinearLayout(this);
@@ -474,7 +581,11 @@ public class MainActivity extends Activity {
         controls.setGravity(Gravity.BOTTOM);
         LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        cLp.bottomMargin = dp(10);
+        // vc15: another 28dp of bottom spacing on top of
+        // vc14's 66 (10 -> 38 -> 66 -> 94) — Xue found
+        // the buttons still too low in 1.13; the whole
+        // control row rises further off the bottom edge.
+        cLp.bottomMargin = dp(94);
         root.addView(controls, cLp);
 
         // The Retroid D-pad (custom view; VmuArt draws it).
@@ -508,9 +619,22 @@ public class MainActivity extends Activity {
         FrameLayout.LayoutParams aLp = new FrameLayout.LayoutParams(abBtn, abBtn);
         aLp.gravity = Gravity.BOTTOM | Gravity.LEFT;
         abCluster.addView(btnA, aLp);
+        // vc9: a flexible gap pushes the A/B pair to the right
+        // side (as in the renders) without stretching the pair
+        // itself. In vc8 the cluster took all the remaining
+        // row width, which pulled A and B to opposite edges of
+        // the screen. The cluster is now a fixed compact size,
+        // so A and B stay close together on the VMU diagonal.
+        View midGap = new View(this);
+        controls.addView(midGap, new LinearLayout.LayoutParams(0, 1, 1));
         LinearLayout.LayoutParams abWrap = new LinearLayout.LayoutParams(
-                0, (int) (abBtn * 1.9f), 1);
-        abWrap.leftMargin = dp(6);
+                (int) (abBtn * 1.85f), (int) (abBtn * 1.78f));
+        // vc16 (1.15): the owner asked for A/B further
+        // left. A 16dp right margin on the cluster pulls
+        // the whole pair 16dp left (the weighted midGap
+        // absorbs it); A and B keep their close grouping
+        // and the row's height is unchanged.
+        abWrap.rightMargin = dp(16);
         controls.addView(abCluster, abWrap);
 
         // Slide-out panels live in a layer that starts exactly
@@ -561,6 +685,31 @@ public class MainActivity extends Activity {
         if (plp.topMargin != top) {
             plp.topMargin = top;
             panelLayer.setLayoutParams(plp);
+        }
+        // vc9: the Screen panel was a partial-height sheet
+        // anchored to the bottom of the layer, so the body's
+        // top rows stayed visible above it. (In vc8 it filled
+        // the whole layer and buried the body on tall
+        // portrait screens.)
+        // vc13: Xue's 1.11 test — the 62% sheet's top edge
+        // landed below the Load/Save/Link/Screen row, leaving
+        // a strip of colored body visible between the LCD and
+        // the black sheet. The sheet now takes the FULL layer
+        // height: the layer's top already sits at the bezel's
+        // bottom edge (+4dp), so a full-height, bottom-
+        // anchored sheet puts its top edge immediately under
+        // the LCD and covers the button row completely. The
+        // Link panel keeps the full layer too: its keyboard
+        // needs the room.
+        if (screenPanel != null && page.getHeight() > top) {
+            FrameLayout.LayoutParams shLp =
+                    (FrameLayout.LayoutParams) screenPanel.getLayoutParams();
+            int sheetH = Math.max(dp(260), page.getHeight() - top);
+            if (shLp.height != sheetH || shLp.gravity != Gravity.BOTTOM) {
+                shLp.height = sheetH;
+                shLp.gravity = Gravity.BOTTOM;
+                screenPanel.setLayoutParams(shLp);
+            }
         }
     }
 

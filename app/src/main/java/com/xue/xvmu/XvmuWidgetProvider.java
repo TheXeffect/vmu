@@ -12,6 +12,9 @@ import android.os.BatteryManager;
 import android.os.Bundle;
 import android.widget.RemoteViews;
 
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
 /**
  * XVMU vc8: the home-screen widget — the same VMU body as the
  * app (rendered by VmuArt from the same BodyColors pick, with
@@ -19,8 +22,44 @@ import android.widget.RemoteViews;
  * the phone's real battery level, and the activity LED on).
  * Tapping the widget opens XVMU. The app asks for a re-render
  * whenever the body color changes or a new frame is saved.
+ *
+ * vc17: the widget is playable — the layout's transparent
+ * overlay regions over the D-pad, A, B and Pause are wired to
+ * per-button broadcast PendingIntents; onReceive hands the
+ * press to WidgetPress on a single-thread executor (so taps
+ * serialize, one discrete press at a time) and re-renders.
  */
 public class XvmuWidgetProvider extends AppWidgetProvider {
+
+    public static final String ACTION_BUTTON = "com.xue.xvmu.WIDGET_BTN";
+    public static final String EXTRA_BUTTON = "btn";
+
+    private static final ExecutorService PRESS_EXEC =
+            Executors.newSingleThreadExecutor();
+
+    @Override
+    public void onReceive(Context ctx, Intent intent) {
+        if (intent != null && ACTION_BUTTON.equals(intent.getAction())) {
+            final int bit = intent.getIntExtra(EXTRA_BUTTON, 0);
+            if (bit == 0)
+                return;
+            final Context appCtx = ctx.getApplicationContext();
+            final PendingResult result = goAsync();
+            PRESS_EXEC.execute(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        WidgetPress.press(appCtx, bit);
+                        updateAll(appCtx);
+                    } finally {
+                        result.finish();
+                    }
+                }
+            });
+            return;
+        }
+        super.onReceive(ctx, intent);
+    }
 
     @Override
     public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
@@ -34,7 +73,20 @@ public class XvmuWidgetProvider extends AppWidgetProvider {
         updateOne(ctx, mgr, id, newOptions);
     }
 
-    private void updateOne(Context ctx, AppWidgetManager mgr, int id, Bundle options) {
+    /** Re-render every placed widget. */
+    static void updateAll(Context ctx) {
+        try {
+            AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
+            int[] ids = mgr.getAppWidgetIds(
+                    new ComponentName(ctx, XvmuWidgetProvider.class));
+            if (ids != null)
+                for (int id : ids)
+                    updateOne(ctx, mgr, id, null);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void updateOne(Context ctx, AppWidgetManager mgr, int id, Bundle options) {
         if (options == null)
             options = mgr.getAppWidgetOptions(id);
         float density = ctx.getResources().getDisplayMetrics().density;
@@ -66,7 +118,27 @@ public class XvmuWidgetProvider extends AppWidgetProvider {
         PendingIntent pi = PendingIntent.getActivity(ctx, 0, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         views.setOnClickPendingIntent(R.id.widget_body, pi);
+        setButtonIntent(ctx, views, R.id.widget_btn_up, WidgetPress.BTN_UP);
+        setButtonIntent(ctx, views, R.id.widget_btn_down, WidgetPress.BTN_DOWN);
+        setButtonIntent(ctx, views, R.id.widget_btn_left, WidgetPress.BTN_LEFT);
+        setButtonIntent(ctx, views, R.id.widget_btn_right, WidgetPress.BTN_RIGHT);
+        setButtonIntent(ctx, views, R.id.widget_btn_a, WidgetPress.BTN_A);
+        setButtonIntent(ctx, views, R.id.widget_btn_b, WidgetPress.BTN_B);
+        setButtonIntent(ctx, views, R.id.widget_btn_pause, WidgetPress.BTN_PAUSE);
         mgr.updateAppWidget(id, views);
+    }
+
+    /** Wire one overlay region to a broadcast back to this
+     * provider carrying the button's mask bit. The request
+     * code is the bit itself, so each button's PendingIntent
+     * stays distinct under FLAG_UPDATE_CURRENT. */
+    private static void setButtonIntent(Context ctx, RemoteViews views, int viewId, int bit) {
+        Intent i = new Intent(ctx, XvmuWidgetProvider.class);
+        i.setAction(ACTION_BUTTON);
+        i.putExtra(EXTRA_BUTTON, bit);
+        PendingIntent pi = PendingIntent.getBroadcast(ctx, bit, i,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        views.setOnClickPendingIntent(viewId, pi);
     }
 
     static int batteryPct(Context ctx) {

@@ -1,39 +1,64 @@
 package com.xue.xvmu;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 
 /**
- * XVMU vc8 (1.7): the twelve approved body colorways (Xue's
- * frozen design, 2026-12-27). Every colorway is a recolor of the
- * one CLEAR master: same shell shape, same Retroid D-pad
- * geometry, same button layout — only the palette changes. The
- * color picked here applies to BOTH the app UI and the
+ * XVMU body colorways: the twelve approved designs (Xue's
+ * frozen design, 2026-12-27). Every colorway is a recolor of
+ * the one CLEAR master: same shell shape, same Retroid D-pad
+ * geometry, same button layout \u2014 only the palette changes.
+ * The color picked here applies to BOTH the app UI and the
  * home-screen widget (they must look identical).
  *
+ * vc9 (1.8): the palette is no longer hand-picked in code.
+ * Every value below was SAMPLED from Xue's approved design
+ * renders in ~/workspace/xvmu-designs/ (median of the shell
+ * rim / button / pill / D-pad areas of each render), so the
+ * app matches the art instead of drifting from it \u2014 1.7's
+ * hand-drawn Yellow, for example, came out pale lemon where
+ * the art is a rich gold. Derived shades (gradient ends,
+ * edges, groove marks) are computed from the sampled colors
+ * by fixed ratios. ONE exception: Clear. Its shell is
+ * transparent, so rim sampling just measures the dark
+ * backdrop behind the plastic (#625d63 / #3a3742); using
+ * those as a tint would turn Clear into a grey shell, so
+ * Clear keeps the near-transparent frosted tint of the
+ * master, as in 1.7.
+ *
  * Families:
- *  - Translucent (0–4): Clear, Smoky Purple, Smoke Grey, Smoke
- *    Black, Green Clear. The shell is see-through: fake internal
- *    hardware (PCB, chips, battery — drawn by VmuArt) shows
- *    through the tint. Buttons are clear-dark glass with light
- *    labels (Clear itself keeps its frosted-light Pause and
- *    frosted A/B from the master art). The D-pad is SOLID on
- *    every translucent — a real D-pad sits on a post, so you
- *    never see the board through it.
- *  - Solids (5–10): Off-White, Red, Green, Yellow, Blue, Purple.
- *    Opaque glossy plastic; buttons and D-pad a slightly darker
- *    shade of the shell. No bottom square/panel.
- *  - Special (11): White RGB — white body, Load YELLOW / Save
- *    GREEN / Link BLUE / Screen PURPLE, PAUSE cream, A red,
- *    B blue, D-pad light gray.
+ *  - Translucent (0\u20134): Clear, Smoky Purple, Smoke Grey,
+ *    Smoke Black, Green Clear. The shell is see-through:
+ *    fake internal hardware (PCB, chips, battery \u2014 drawn
+ *    by VmuArt) shows through the tint. Buttons are tinted
+ *    glass with light labels. The D-pad is SOLID on every
+ *    translucent.
+ *  - Solids (5\u201310): Off-White, Red, Green, Yellow, Blue,
+ *    Purple. Opaque glossy plastic.
+ *  - Special (11): White RGB \u2014 white body, Load YELLOW /
+ *    Save GREEN / Link BLUE / Screen PURPLE (the colored
+ *    top row stays), dark labels. vc15 (1.14): on 5 and
+ *    11 the D-pad + A + B are WHITE and PAUSE is grey \u2014
+ *    see the vc15 note on PAUSE_BG below. vc16 (1.15):
+ *    the top row is white on 5 and 11 too \u2014 see the
+ *    vc16 notes on BTN_LIGHT and TOP_RGB_*.
  *
  * No screws anywhere, on any colorway.
  *
- * The choice persists in the "xvmu" SharedPreferences file under
- * "body_color" (same key as vc6/vc7).
+ * The choice persists in the "xvmu" SharedPreferences file
+ * under "body_color" (same key as vc6/vc7). vc9 adds a
+ * one-time migration: 1.6 stored an index into its NINE-color
+ * list, 1.7+ uses the TWELVE-color list below, so an old
+ * stored index landed on the wrong color (a 1.6 Off-white
+ * Cream pick opened as Clear in 1.7). load() maps a pre-1.7
+ * value to the same color in the new list, once, and marks
+ * it done under "body_color_src".
  */
 public final class BodyColors {
     public static final String PREFS = "xvmu";
     public static final String KEY = "body_color";
+    private static final String KEY_SRC = "body_color_src";
+    private static final int SRC_CURRENT = 2;
 
     public static final int CLEAR = 0;
     public static final int SMOKY_PURPLE = 1;
@@ -69,228 +94,375 @@ public final class BodyColors {
             false, false, false, false, false, false, false,
     };
 
-    /** Shell gradient, top-left (carries alpha on translucents). */
-    public static final int[] LIGHT = {
-            0xd9ffffff, // Clear — near-clear sheen
-            0xd9b3a6cc, // Smoky Purple (dusky, muted)
-            0xd9bcc4cd, // Smoke Grey
-            0xd96a7078, // Smoke Black
-            0xd9bfe6c6, // Green Clear
-            0xfffcfcfa, // Off-White
-            0xffe05252, // Red
-            0xff58b368, // Green
-            0xffffe066, // Yellow
-            0xff4f83cc, // Blue
-            0xff9b6dd6, // Purple
-            0xfffcfcfa, // White RGB (off-white body)
+    /** 1.6 (nine colors) index -> 1.7+ (twelve colors) index,
+     * same color: 0 Off-white Cream->Off-White, 1 Translucent
+     * Smoke->Smoke Grey, 2 Solid Black->Smoke Black,
+     * 3 Translucent Blue->Blue, 4 Blue->Blue, 5 Green->Green,
+     * 6 Yellow->Yellow, 7 Red->Red, 8 Purple->Purple. */
+    private static final int[] MAP_FROM_1_6 = {5, 2, 3, 9, 9, 7, 8, 6, 10};
+
+    /** Shell gradient, top-left (carries alpha on translucents).
+     * Sampled from the top rim of each design render.
+     * vc11: indices 5 (Off-White) and 11 (White RGB) are NOT
+     * the sampled values — see the vc11 note on MID below. */
+public static final int[] LIGHT = {
+            0xd9ffffff,
+            0xd9493951,
+            0xd92f2d33,
+            0xd9242326,
+            0xd913562f,
+            0xffffffff,
+            0xffaa151b,
+            0xff2f904a,
+            0xfffbb607,
+            0xff023596,
+            0xff68429e,
+            0xffffffff,
     };
 
-    /** Shell gradient, bottom-right. */
-    public static final int[] DARK = {
-            0xbccfd6da, // Clear
-            0xbf6a5580, // Smoky Purple
-            0xbf5f6871, // Smoke Grey
-            0xcc14161a, // Smoke Black
-            0xbf4e7d5a, // Green Clear
-            0xffc7d1da, // Off-White
-            0xffb02a30, // Red
-            0xff2e7d46, // Green
-            0xfff2b705, // Yellow
-            0xff2b4f9e, // Blue
-            0xff5e35a8, // Purple
-            0xffc7d1da, // White RGB
+    /** Shell gradient, bottom-right. Sampled from the
+     * bottom rim of each render (except 5 and 11, vc11). */
+public static final int[] DARK = {
+            0xbccfd6da,
+            0xbf2d2035,
+            0xbf17161a,
+            0xbf111013,
+            0xbf113718,
+            0xffd9d9de,
+            0xff890003,
+            0xff096e34,
+            0xffd08101,
+            0xff022171,
+            0xff47167a,
+            0xffd9d9de,
     };
 
-    /** Shell 1dp outline. */
-    public static final int[] EDGE = {
-            0xff8d979f, // Clear
-            0xff4a3a5c, // Smoky Purple
-            0xff3a4249, // Smoke Grey
-            0xff000000, // Smoke Black
-            0xff2e5638, // Green Clear
-            0xffa4acb8, // Off-White
-            0xff7c1d22, // Red
-            0xff1e5631, // Green
-            0xffb8860b, // Yellow
-            0xff1c3f6e, // Blue
-            0xff45267c, // Purple
-            0xffa4acb8, // White RGB
+    /** Shell gradient mid-stop (used at 50% between LIGHT
+     * and DARK). For every colorway except 5 and 11 this is
+     * the exact per-channel midpoint of LIGHT and DARK, so
+     * the three-stop gradient renders identically to the
+     * old two-stop one.
+     * vc11 (1.10): the sampled Off-White and White RGB
+     * shells rendered warm CREAM (#e9ded1 / #e9dfd1) and
+     * the owner called it out — "it's not white, that
+     * needs to be fixed." Those two shells are now TRUE
+     * white: LIGHT #ffffff, MID near-white #f4f4f6, DARK
+     * a clean neutral light grey #d9d9de with no warm /
+     * beige tint, and their EDGE (below) is a neutral
+     * grey deepened from that DARK instead of the old
+     * warm beige. Their BUTTONS were unchanged in vc11;
+     * vc15 (1.14) later made the D-pad + A/B white and
+     * PAUSE grey on 5 and 11 — see the vc15 note on
+     * PAUSE_BG. */
+public static final int[] MID = {
+            0xcae7eaec,
+            0xcc3b2c43,
+            0xcc232126,
+            0xcc1a191c,
+            0xcc124623,
+            0xfff4f4f6,
+            0xff990a0f,
+            0xff1c7f3f,
+            0xffe59b04,
+            0xff022b83,
+            0xff572c8c,
+            0xfff4f4f6,
     };
 
-    /** Top-row button gradient light (Load/Save/Link/Screen share
-     * one color except on White RGB, see TOP_RGB_*). */
-    public static final int[] BTN_LIGHT = {
-            0xc24a525c, // Clear — clear-dark glass
-            0xc24a4258, // Smoky Purple
-            0xc23c434c, // Smoke Grey
-            0xc22c3036, // Smoke Black
-            0xc23c5044, // Green Clear
-            0xffe9eef3, // Off-White — darker cream
-            0xffc22e33, // Red — deeper red
-            0xff3f9e58, // Green — deeper green
-            0xfff5c61d, // Yellow — deeper golden
-            0xff3a6ab5, // Blue — deeper blue
-            0xff7f4cc0, // Purple — deeper purple
-            0xfffcfcfa, // White RGB — unused (per-button colors)
+    /** Shell 1dp outline (sampled shell dark, deepened;
+     * neutral grey on 5 and 11 since vc11). */
+public static final int[] EDGE = {
+            0xff8d979f,
+            0xff261b2d,
+            0xff141316,
+            0xff0e0e10,
+            0xff0e2f14,
+            0xff77777a,
+            0xff550002,
+            0xff064420,
+            0xff815001,
+            0xff011446,
+            0xff2c0e4c,
+            0xff77777a,
     };
 
-    /** Top-row button gradient dark. */
-    public static final int[] BTN_DARK = {
-            0xc222262e, // Clear — dark glass
-            0xc2282233, // Smoky Purple
-            0xc21e2226, // Smoke Grey
-            0xc2101113, // Smoke Black
-            0xc21e3324, // Green Clear
-            0xffb9c4cf, // Off-White
-            0xff8e1f24, // Red
-            0xff256b39, // Green
-            0xffd99a06, // Yellow
-            0xff4a2a85, // Blue
-            0xff4a2a85, // Purple
-            0xffc7d1da, // White RGB — unused
+    /** Top-row button gradient light (Load/Save/Link/Screen
+     * share one color except on White RGB, see TOP_RGB_*).
+     * Sampled from the button faces in the renders.
+     * vc16 (1.15): on 5 (Off-White) and 11 (White RGB) the
+     * top row is WHITE too — #ffffff light / #c9c9ce dark,
+     * the same white-button pairing vc15 used for the
+     * D-pad + A/B. The owner tested 1.14 and reported
+     * "the four buttons aren't even white": vc15 had
+     * whitened only the D-pad + A/B and left the top row
+     * sampled. On 11 the TOP_RGB_* colors are white now
+     * as well (see below). */
+public static final int[] BTN_LIGHT = {
+            0xc24a525c,
+            0xc23c2e48,
+            0xc2252527,
+            0xc21c1c1f,
+            0xc21d5534,
+            0xffffffff,
+            0xff92070c,
+            0xff046932,
+            0xfff29a01,
+            0xff022175,
+            0xff511983,
+            0xffffffff,
     };
 
-    /** Top-row button label color. */
-    public static final int[] BTN_TEXT = {
-            0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
-            0xff36455c, // Off-White — dark text on cream
-            0xffffffff, // Red
-            0xffffffff, // Green
-            0xff4a3800, // Yellow — dark text on gold
-            0xffffffff, // Blue
-            0xffffffff, // Purple
-            0xff222222, // White RGB
+    /** Top-row button gradient dark (white #c9c9ce on
+     * 5 and 11 since vc16, see BTN_LIGHT). */
+public static final int[] BTN_DARK = {
+            0xc222262e,
+            0xc22b1e32,
+            0xc2161519,
+            0xc2100f12,
+            0xc2103417,
+            0xffc9c9ce,
+            0xff680509,
+            0xff034a23,
+            0xffac6d01,
+            0xff021753,
+            0xff3a125d,
+            0xffc9c9ce,
     };
 
-    /** White RGB only: per-button top-row colors, in row order
-     * Load / Save / Link / Screen — light then dark per button. */
-    public static final int[] TOP_RGB_LIGHT = {
-            0xffffe066, // Load — yellow
-            0xff58d368, // Save — green
-            0xff4f83cc, // Link — blue
-            0xffb07fe0, // Screen — purple
-    };
-    public static final int[] TOP_RGB_DARK = {
-            0xfff2b705,
-            0xff2e9e46,
-            0xff2b4f9e,
-            0xff7f4cc0,
+    /** Top-row button label color (matches the renders:
+     * white labels, dark on the cream/yellow-family picks). */
+public static final int[] BTN_TEXT = {
+            0xffffffff,
+            0xffffffff,
+            0xffffffff,
+            0xffffffff,
+            0xffffffff,
+            0xff2c3136,
+            0xffffffff,
+            0xffffffff,
+            0xffffffff,
+            0xffffffff,
+            0xffffffff,
+            0xff222222,
     };
 
-    /** Pause pill background (single color, pill). */
-    public static final int[] PAUSE_BG = {
-            0xd9eef1f4, // Clear — frosted light (master art)
-            0xc22c2733, // Smoky Purple — clear-dark glass
-            0xc2262a2e, // Smoke Grey
-            0xc2141517, // Smoke Black
-            0xc224362a, // Green Clear
-            0xffd5dde4, // Off-White — darker cream
-            0xffa32429, // Red
-            0xff2f8a48, // Green
-            0xffeab308, // Yellow
-            0xff2f5da8, // Blue
-            0xff6d3fb3, // Purple
-            0xfff3ead8, // White RGB — cream
+    /** White RGB only: per-button top-row colors, in row
+     * order Load / Save / Link / Screen \u2014 originally
+     * sampled from the render (yellow / green / blue /
+     * purple), light then dark per button.
+     * vc16 (1.15): all four are WHITE #ffffff now, light
+     * AND dark, so the whole top row renders white like
+     * the rest of the buttons on this shell (see the
+     * vc16 note on BTN_LIGHT). */
+public static final int[] TOP_RGB_LIGHT = {
+            0xffffffff,
+            0xffffffff,
+            0xffffffff,
+            0xffffffff,
+    };
+
+public static final int[] TOP_RGB_DARK = {
+            0xffffffff,
+            0xffffffff,
+            0xffffffff,
+            0xffffffff,
+    };
+
+    /** Pause pill background (sampled from the pill in
+     * each render).
+     * vc15 (1.14): on the two white shells (5 Off-White,
+     * 11 White RGB) the owner asked for the buttons to
+     * be white too — in 1.10 only the shells went true
+     * white, so the buttons kept their sampled beige /
+     * grey (and White RGB's red A / blue B) and "the
+     * white one" still didn't look white. On 5 and 11:
+     * PAUSE_BG is now a clear mid grey #8e8e93, and
+     * DPAD_*, A_* and B_* (below) are #ffffff with the
+     * gradient dark dropped to light grey #c9c9ce, so
+     * the white buttons still read against the white
+     * shell. Top-row buttons were NOT changed in vc15
+     * (White RGB kept its colored Load/Save/Link/Screen;
+     * Off-White kept its sampled top row) \u2014 vc16 (1.15)
+     * whitened the top row on 5 and 11 as well. The dark
+     * label colors (PAUSE_TEXT / AB_TEXT / DPAD_MARK)
+     * are unchanged — they read fine on white/grey.
+     * This palette is the single source for BOTH the
+     * app body (MainActivity + VmuArt) and the widget
+     * bitmap (VmuArt.renderWidget), so both change
+     * together. */
+public static final int[] PAUSE_BG = {
+            0xd9eef1f4,
+            0xc22b1e32,
+            0xc2161519,
+            0xc2100f12,
+            0xc2103417,
+            0xff8e8e93,
+            0xff830005,
+            0xff015b24,
+            0xffe19000,
+            0xff002079,
+            0xff47176b,
+            0xff8e8e93,
     };
 
     /** Pause pill label color. */
-    public static final int[] PAUSE_TEXT = {
-            0xff2c3136, // Clear — dark on frosted
-            0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
-            0xff36455c, // Off-White
-            0xffffffff, // Red
-            0xffffffff, // Green
-            0xff4a3800, // Yellow
-            0xffffffff, // Blue
-            0xffffffff, // Purple
-            0xff4a4234, // White RGB — dark on cream
+public static final int[] PAUSE_TEXT = {
+            0xff2c3136,
+            0xffffffff,
+            0xffffffff,
+            0xffffffff,
+            0xffffffff,
+            0xff2c3136,
+            0xffffffff,
+            0xffffffff,
+            0xff2c3136,
+            0xffffffff,
+            0xffffffff,
+            0xff2c3136,
     };
 
-    /** D-pad gradient light. The D-pad is SOLID on every shell. */
-    public static final int[] DPAD_LIGHT = {
-            0xfff4f7f9, // Clear — frosted white
-            0xff9a8aa8, // Smoky Purple — dusky purple-grey
-            0xff9aa2ab, // Smoke Grey
-            0xff565c64, // Smoke Black
-            0xffa9c9ae, // Green Clear — pale green-grey
-            0xffe9eef3, // Off-White
-            0xffc22e33, // Red
-            0xff3f9e58, // Green
-            0xfff5c61d, // Yellow
-            0xff3a6ab5, // Blue
-            0xff7f4cc0, // Purple
-            0xfff0f0f0, // White RGB — light gray
+    /** D-pad gradient light. The D-pad is SOLID on every
+     * shell. Sampled from the pad in each render. */
+public static final int[] DPAD_LIGHT = {
+            0xfff4f7f9,
+            0xff5b4c6a,
+            0xff302e32,
+            0xff242326,
+            0xff016237,
+            0xffffffff,
+            0xff840106,
+            0xff015e23,
+            0xffe59600,
+            0xff001b71,
+            0xff40136a,
+            0xffffffff,
     };
 
     /** D-pad gradient dark. */
-    public static final int[] DPAD_DARK = {
-            0xffc3cad1, // Clear
-            0xff6a5a7a, // Smoky Purple
-            0xff666e77, // Smoke Grey
-            0xff2c3036, // Smoke Black
-            0xff74967c, // Green Clear
-            0xffb9c4cf, // Off-White
-            0xff8e1f24, // Red
-            0xff256b39, // Green
-            0xffd99a06, // Yellow
-            0xff21437f, // Blue
-            0xff4a2a85, // Purple
-            0xffc9ccd1, // White RGB
+public static final int[] DPAD_DARK = {
+            0xffc3cad1,
+            0xff443950,
+            0xff242226,
+            0xff1b1a1c,
+            0xff014a29,
+            0xffc9c9ce,
+            0xff670105,
+            0xff01491b,
+            0xffb37500,
+            0xff001558,
+            0xff320f53,
+            0xffc9c9ce,
     };
 
     /** D-pad arrows + X-groove color. */
-    public static final int[] DPAD_MARK = {
-            0xff7d868f, 0xff4a3a5c, 0xff3a4249, 0xff17181a, 0xff3c5c44,
-            0xff8894a1, 0xff7c1d22, 0xff1e5631, 0xffb8860b, 0xff1c3f6e,
-            0xff45267c, 0xff9a9da3,
+public static final int[] DPAD_MARK = {
+            0xff7d868f,
+            0xff2e2635,
+            0xff6a696b,
+            0xff616163,
+            0xff00311c,
+            0xff625c54,
+            0xffa6484c,
+            0xff488b61,
+            0xff724b00,
+            0xff475b99,
+            0xff755594,
+            0xff595653,
     };
 
-    /** A button gradient light / dark. */
-    public static final int[] A_LIGHT = {
-            0xd9f4f7f9, // Clear — frosted light (master art)
-            0xc24a4258, 0xc23c434c, 0xc22c3036, 0xc23c5044,
-            0xffe9eef3, 0xffc22e33, 0xff3f9e58, 0xfff5c61d, 0xff3a6ab5,
-            0xff7f4cc0,
-            0xffe05252, // White RGB — A is RED
-    };
-    public static final int[] A_DARK = {
-            0xbccfd6da,
-            0xc2282233, 0xc21e2226, 0xc2101113, 0xc21e3324,
-            0xffb9c4cf, 0xff8e1f24, 0xff256b39, 0xffd99a06, 0xff21437f,
-            0xff4a2a85,
-            0xffb02a30, // White RGB — red dark
-    };
-
-    /** B button gradient light / dark. */
-    public static final int[] B_LIGHT = {
+    /** A button gradient light / dark (sampled). */
+public static final int[] A_LIGHT = {
             0xd9f4f7f9,
-            0xc24a4258, 0xc23c434c, 0xc22c3036, 0xc23c5044,
-            0xffe9eef3, 0xffc22e33, 0xff3f9e58, 0xfff5c61d, 0xff3a6ab5,
-            0xff7f4cc0,
-            0xff4f83cc, // White RGB — B is BLUE
+            0xc23c2e48,
+            0xc2252527,
+            0xc21c1c1f,
+            0xc21d5534,
+            0xffffffff,
+            0xffa21b20,
+            0xff116332,
+            0xffe89800,
+            0xff0a3396,
+            0xff53247c,
+            0xffffffff,
     };
-    public static final int[] B_DARK = {
+
+public static final int[] A_DARK = {
             0xbccfd6da,
-            0xc2282233, 0xc21e2226, 0xc2101113, 0xc21e3324,
-            0xffb9c4cf, 0xff8e1f24, 0xff256b39, 0xffd99a06, 0xff21437f,
-            0xff4a2a85,
-            0xff2b4f9e, // White RGB — blue dark
+            0xc22b1e32,
+            0xc2161519,
+            0xc2100f12,
+            0xc2103417,
+            0xffc9c9ce,
+            0xff7e1519,
+            0xff0d4d27,
+            0xffb57700,
+            0xff082875,
+            0xff411c61,
+            0xffc9c9ce,
+    };
+
+    /** B button gradient light / dark (sampled). */
+public static final int[] B_LIGHT = {
+            0xd9f4f7f9,
+            0xc23c2e48,
+            0xc2252527,
+            0xc21c1c1f,
+            0xc21d5534,
+            0xffffffff,
+            0xffa0171d,
+            0xff05612e,
+            0xffe69700,
+            0xff012b8b,
+            0xff481a73,
+            0xffffffff,
+    };
+
+public static final int[] B_DARK = {
+            0xbccfd6da,
+            0xc22b1e32,
+            0xc2161519,
+            0xc2100f12,
+            0xc2103417,
+            0xffc9c9ce,
+            0xff7d1217,
+            0xff044c24,
+            0xffb37600,
+            0xff01226c,
+            0xff38145a,
+            0xffc9c9ce,
     };
 
     /** A/B letter color. */
-    public static final int[] AB_TEXT = {
-            0xff2c3136, // Clear — dark letters on frosted
-            0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
-            0xff36455c, 0xffffffff, 0xffffffff, 0xff4a3800, 0xffffffff,
+public static final int[] AB_TEXT = {
+            0xff2c3136,
             0xffffffff,
-            0xff1a1a2e, // White RGB — near-black on red/blue
+            0xffffffff,
+            0xffffffff,
+            0xffffffff,
+            0xff2c3136,
+            0xffffffff,
+            0xffffffff,
+            0xff2c3136,
+            0xffffffff,
+            0xffffffff,
+            0xff1a1a2e,
     };
+
 
     private BodyColors() { }
 
     public static int load(Context c) {
-        int i = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .getInt(KEY, 0);
+        SharedPreferences p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        int i = p.getInt(KEY, 0);
+        if (p.getInt(KEY_SRC, 0) != SRC_CURRENT) {
+            // One-time: a value stored by 1.6 (or carried into
+            // 1.7 untouched) indexes the old nine-color list.
+            // Map it to the same color in the twelve-color
+            // list so the owner's pick survives the upgrade.
+            if (i >= 0 && i < MAP_FROM_1_6.length)
+                i = MAP_FROM_1_6[i];
+            p.edit().putInt(KEY, i).putInt(KEY_SRC, SRC_CURRENT).apply();
+        }
         return (i >= 0 && i < NAMES.length) ? i : 0;
     }
 
@@ -298,7 +470,7 @@ public final class BodyColors {
         if (i < 0 || i >= NAMES.length)
             return;
         c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-                .putInt(KEY, i).apply();
+                .putInt(KEY, i).putInt(KEY_SRC, SRC_CURRENT).apply();
     }
 
     /** Top-row gradient light for button slot (0=Load..3=Screen). */

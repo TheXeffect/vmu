@@ -129,8 +129,10 @@ class LedView extends View {
         super.onDraw(canvas);
         float r = Math.min(getWidth(), getHeight()) / 2f;
         // Glow spills past the core, so draw centered with the
-        // core at ~30% of the view's half-size.
-        VmuArt.drawLed(canvas, getWidth() / 2f, getHeight() / 2f, r * 0.30f, on);
+        // core at ~34% of the view's half-size. (vc9: the view
+        // grew to 52x30dp in MainActivity and the core with
+        // it — the vc8 ~2.4dp core read as a tiny dot.)
+        VmuArt.drawLed(canvas, getWidth() / 2f, getHeight() / 2f, r * 0.34f, on);
     }
 }
 

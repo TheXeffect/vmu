@@ -14,10 +14,18 @@
         android:label="XVMU"
         android:icon="@mipmap/ic_launcher"
         android:theme="@android:style/Theme.Material.NoActionBar"
+        android:enableOnBackInvokedCallback="false"
         android:usesCleartextTraffic="true">
+        <!-- vc9: enableOnBackInvokedCallback=false (also on the
+             activity) — with targetSdk 36, Android 15+ defaults
+             predictive back ON, which bypasses onBackPressed
+             entirely; that is why Back closed the whole app
+             with a panel open in vc8. Opting out restores the
+             classic Back handling. -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:enableOnBackInvokedCallback="false"
             android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize|keyboardHidden">
             <intent-filter>
@@ -28,13 +36,19 @@
         <!-- vc8: VMU Link and VMU Screen are slide-out panels
              inside MainActivity now — no separate activities. -->
         <!-- vc8: the home-screen widget — the same VMU body,
-             tap opens the app. -->
+             tap opens the app. vc17: playable — the overlay
+             button regions broadcast WIDGET_BTN back here.
+             vc19: exported=true — with exported=false the
+             launcher cannot bind the widget at all ("Couldn't
+             add widget" on the S25); the appwidget host must
+             be able to reach the provider. -->
         <receiver
             android:name=".XvmuWidgetProvider"
-            android:exported="false"
+            android:exported="true"
             android:label="XVMU">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.xue.xvmu.WIDGET_BTN" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"

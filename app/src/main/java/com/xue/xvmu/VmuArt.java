@@ -229,7 +229,9 @@ public final class VmuArt {
                     canvas.drawBitmap(hw, b.left, b.top, paint);
             }
             paint.setShader(new LinearGradient(b.left, b.top, b.right, b.bottom,
-                    BodyColors.LIGHT[colorway], BodyColors.DARK[colorway],
+                    new int[]{BodyColors.LIGHT[colorway], BodyColors.MID[colorway],
+                            BodyColors.DARK[colorway]},
+                    new float[]{0f, 0.5f, 1f},
                     Shader.TileMode.CLAMP));
             canvas.drawRect(r, paint);
             paint.setShader(null);
@@ -425,7 +427,9 @@ public final class VmuArt {
                 c.drawBitmap(hw, 0, 0, p);
         }
         p.setShader(new LinearGradient(0, 0, W, H,
-                BodyColors.LIGHT[colorway], BodyColors.DARK[colorway],
+                new int[]{BodyColors.LIGHT[colorway], BodyColors.MID[colorway],
+                        BodyColors.DARK[colorway]},
+                new float[]{0f, 0.5f, 1f},
                 Shader.TileMode.CLAMP));
         c.drawRect(body, p);
         p.setShader(null);
