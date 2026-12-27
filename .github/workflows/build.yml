@@ -1,0 +1,70 @@
+name: Build XVMU APK
+
+# Builds the signed XVMU APK on GitHub's runners (the manual
+# aapt2/javac/d8 pipeline from ci-build.sh — no Gradle) and
+# uploads it as a workflow artifact. Xue publishes releases
+# himself; this workflow never creates a release or a tag.
+#
+# Signing needs three repo secrets (Settings -> Secrets and
+# variables -> Actions):
+#   PEPPERMINI_KEYSTORE_B64  base64 of the peppermini keystore
+#   PEPPERMINI_KS_PASS       keystore password
+#   PEPPERMINI_KEY_PASS      key password
+# Without them the job still builds and uploads an UNSIGNED
+# apk, so a compile break is never confused with a missing
+# secret.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up the Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install the SDK packages the pipeline uses
+        run: |
+          sdkmanager "platforms;android-36" "ndk;29.0.14206865" "cmake;3.22.1"
+          sdkmanager "build-tools;37.0.0" || sdkmanager "build-tools;36.0.0"
+
+      - name: Decode the signing keystore
+        env:
+          KS_B64: ${{ secrets.PEPPERMINI_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/peppermini.keystore"
+            echo "keystore decoded: $(stat -c%s "$RUNNER_TEMP/peppermini.keystore") bytes"
+          else
+            echo "PEPPERMINI_KEYSTORE_B64 is not set — building unsigned."
+          fi
+
+      - name: Build
+        env:
+          PEPPERMINI_KEYSTORE: ${{ runner.temp }}/peppermini.keystore
+          KS_PASS: ${{ secrets.PEPPERMINI_KS_PASS }}
+          KEY_PASS: ${{ secrets.PEPPERMINI_KEY_PASS }}
+        run: |
+          if [ ! -f "$PEPPERMINI_KEYSTORE" ]; then
+            unset PEPPERMINI_KEYSTORE KS_PASS KEY_PASS
+          fi
+          bash ci-build.sh
+
+      - name: Upload the APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: XVMU-apk
+          path: dist/*.apk
+          if-no-files-found: error
