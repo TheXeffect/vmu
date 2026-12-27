@@ -18,21 +18,27 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize|keyboardHidden">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <!-- v2: VMU Link and VMU Screen are their own dedicated
-             full-screen menus (no bottom pull-up panels). -->
-        <activity
-            android:name=".LinkActivity"
+        <!-- vc8: VMU Link and VMU Screen are slide-out panels
+             inside MainActivity now — no separate activities. -->
+        <!-- vc8: the home-screen widget — the same VMU body,
+             tap opens the app. -->
+        <receiver
+            android:name=".XvmuWidgetProvider"
             android:exported="false"
-            android:configChanges="orientation|screenSize|keyboardHidden" />
-        <activity
-            android:name=".ScreenSettingsActivity"
-            android:exported="false"
-            android:configChanges="orientation|screenSize|keyboardHidden" />
+            android:label="XVMU">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/xvmu_widget_info" />
+        </receiver>
     </application>
 </manifest>
