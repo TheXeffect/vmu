@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- XVMU vc8: launcher icon foreground as a VECTOR (simple,
+     flat — Xue's icon rule), replacing the PNG so the GitHub
+     repo builds with no binary assets: a little VMU — body,
+     screen with pixels, D-pad, A/B — on the dark background
+     from ic_launcher_background.xml. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- body -->
+    <path
+        android:fillColor="#E8E4DA"
+        android:pathData="M32,12 h44 a10,10 0 0 1 10,10 v64 a10,10 0 0 1 -10,10 h-44 a10,10 0 0 1 -10,-10 v-64 a10,10 0 0 1 10,-10 z" />
+    <!-- screen -->
+    <path
+        android:fillColor="#9AA78D"
+        android:pathData="M29,20 h50 v28 h-50 z" />
+    <!-- screen pixels -->
+    <path
+        android:fillColor="#2B3326"
+        android:pathData="M33,24 h12 v5 h-12 z M49,24 h12 v5 h-12 z M65,24 h10 v5 h-10 z M33,33 h20 v5 h-20 z M57,33 h18 v5 h-18 z M33,42 h8 v4 h-8 z M45,42 h30 v4 h-30 z" />
+    <!-- D-pad (plus) -->
+    <path
+        android:fillColor="#3A3F45"
+        android:pathData="M40,56 h7 v-7 h7 v7 h7 v7 h-7 v7 h-7 v-7 h-7 z" />
+    <!-- B (upper) and A (lower) -->
+    <path
+        android:fillColor="#2B4F9E"
+        android:pathData="M74,58 m-6,0 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0" />
+    <path
+        android:fillColor="#B02A30"
+        android:pathData="M64,72 m-6,0 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0" />
+</vector>
