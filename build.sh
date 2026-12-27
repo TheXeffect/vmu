@@ -1,7 +1,7 @@
 #!/bin/bash
 # build.sh — XVMU manual build pipeline (XSort/WUA-converter pattern):
 # CMake+ninja (NDK toolchain) for libxvmu.so, then aapt2 -> javac ->
-# d8 -> zipalign -> apksigner with the local-signing keystore. No Gradle.
+# d8 -> zipalign -> apksigner with the peppermini keystore. No Gradle.
 # Keystore passwords are extracted at build time from the existing
 # Dolphin build script into shell variables only — never written
 # into this tree.
@@ -14,7 +14,7 @@ AJAR=~/workspace/android-toolchain/sdk/platforms/android-36/android.jar
 NDK=~/workspace/android-toolchain/sdk/ndk/29.0.14206865
 CMAKE=~/workspace/android-toolchain/sdk/cmake/3.22.1/bin/cmake
 NINJA=~/workspace/android-toolchain/sdk/cmake/3.22.1/bin/ninja
-KS=~/workspace/android-ai-agent/local-signing.keystore
+KS=~/workspace/android-ai-agent/peppermini.keystore
 OUT=~/workspace/your_files/XVMU.apk
 LOG=~/workspace/xvmu/logs/${XVMU_BUILD_LOG:-build.log}
 mkdir -p ~/workspace/xvmu/logs
@@ -26,7 +26,7 @@ echo "=== memory gate ==="
 for i in $(seq 1 90); do
   AVAIL=$(awk '/MemAvailable/{print $2}' /proc/meminfo)
   echo "MemAvailable: ${AVAIL} kB"
-  [ "$AVAIL" -ge 900000 ] && break
+  [ "$AVAIL" -ge 550000 ] && break
   sleep 20
 done
 
@@ -36,7 +36,7 @@ echo "KS_PASS length: ${#KS_PASS}; KEY_PASS length: ${#KEY_PASS}"
 if [ -z "$KS_PASS" ] || [ -z "$KEY_PASS" ]; then echo "PASSWORD EXTRACTION FAILED"; exit 1; fi
 
 rm -rf build
-mkdir -p build/native build/out build/classes build/dex
+mkdir -p build/native build/out build/classes build/dex build/gen
 
 echo "=== native: CMake configure (arm64-v8a, API 28) ==="
 "$CMAKE" -S app/src/main/cpp -B build/native \
@@ -46,21 +46,21 @@ echo "=== native: CMake configure (arm64-v8a, API 28) ==="
   -DCMAKE_MAKE_PROGRAM="$NINJA" || { echo "CMAKE CONFIGURE FAIL"; exit 1; }
 
 echo "=== native: build libxvmu.so ==="
-"$CMAKE" --build build/native -j2 || { echo "NATIVE BUILD FAIL"; exit 1; }
+"$CMAKE" --build build/native -j1 || { echo "NATIVE BUILD FAIL"; exit 1; }
 "$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip" --strip-unneeded build/native/libxvmu.so
 ls -la build/native/libxvmu.so
 
 echo "=== aapt2 compile + link ==="
 "$BT/aapt2" compile --dir app/src/main/res -o build/res.zip || { echo "AAPT2 COMPILE FAIL"; exit 1; }
-"$BT/aapt2" link -o build/out/xvmu-unsigned.apk -I "$AJAR" \
+"$BT/aapt2" link -o build/out/xvmu-unsigned.apk -I "$AJAR" --java build/gen \
   --manifest app/src/main/AndroidManifest.xml build/res.zip \
   -A app/src/main/assets \
   --min-sdk-version 28 --target-sdk-version 36 \
-  --version-code 5 --version-name 1.4 || { echo "AAPT2 LINK FAIL"; exit 1; }
+  --version-code 8 --version-name 1.7 || { echo "AAPT2 LINK FAIL"; exit 1; }
 
 echo "=== javac ==="
 javac -encoding UTF-8 --release 8 -cp "$AJAR" -d build/classes \
-  $(find app/src/main/java -name "*.java") || { echo "JAVAC FAIL"; exit 1; }
+  $(find app/src/main/java -name "*.java") $(find build/gen -name "*.java") || { echo "JAVAC FAIL"; exit 1; }
 
 echo "=== d8 ==="
 (cd build/classes && jar cf ../app-classes.jar .) || { echo "JAR CLASSES FAIL"; exit 1; }
